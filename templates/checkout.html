@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('checkout_title') }} | TekanMobile{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / <a href="{{ url_for('cart') }}">{{ t('cart_title') }}</a> / {{ t('checkout_title') }}</div>
+<div class="sec-h"><h2>{{ t('checkout_title') }}</h2></div>
+<div class="cartwrap">
+  <form class="formbox" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="f-name">{{ t('full_name') }}</label><input id="f-name" name="name" value="{{ form.name }}" required autocomplete="name">
+    <label for="f-phone">{{ t('phone') }}</label><input id="f-phone" name="phone" type="tel" value="{{ form.phone }}" required autocomplete="tel" placeholder="+90 5__ ___ __ __">
+    <fieldset class="opt"><legend>{{ t('receive') }}</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="delivery" value="courier" {{ 'checked' if form.delivery != 'pickup' }}><span>{{ t('courier') }}</span></label>
+        <label class="chip"><input type="radio" name="delivery" value="pickup" {{ 'checked' if form.delivery == 'pickup' }}><span>{{ t('pickup') }}</span></label>
+      </div>
+      <p class="muted small">{{ t('courier_note', price=shop.delivery_price|money, free=shop.free_from) }}</p>
+    </fieldset>
+    <label for="f-city">{{ t('city') }}</label><input id="f-city" name="city" value="{{ form.city }}" autocomplete="address-level2">
+    <label for="f-addr">{{ t('address') }}</label><input id="f-addr" name="address" value="{{ form.address }}" autocomplete="street-address">
+    <label for="f-comment">{{ t('comment') }}</label><textarea id="f-comment" name="comment" rows="3">{{ form.comment }}</textarea>
+    <p class="muted small">{{ t('pay_on_delivery') }}</p>
+    <button class="btn block" type="submit">{{ t('confirm_order') }}</button>
+  </form>
+  <aside class="sum">
+    <h3>{{ t('your_order') }}</h3>
+    {% for l in lines %}<div class="row"><span>{{ l.p.name }}{% if l.opt %}<br><small class="muted">{{ l.opt }}</small>{% endif %} × {{ l.qty }}</span><b>{{ l.sub|money }}</b></div>{% endfor %}
+    <div class="row"><span>{{ t('items') }}</span><b>{{ subtotal|money }}</b></div>
+    <div class="row"><span>{{ t('courier_delivery') }}</span><b>{{ ship|money if ship else t('free') }}</b></div>
+    <p class="muted small">{{ t('total_note') }}</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about_title') }} | TekanMobile{% endblock %}
+{% block description %}{{ shop.about_text[:150] }}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {{ t('about_title') }}</div>
+<div class="sec-h"><h2>{{ t('about_title') }}</h2></div>
+
+<div class="about">
+  <nav aria-label="{{ t('on_this_page') }}"><b>{{ t('on_this_page') }}</b>
+    <a href="#about">{{ t('sec_about') }}</a><a href="#contact">{{ t('sec_contact') }}</a><a href="#delivery">{{ t('sec_delivery') }}</a>
+    <a href="#terms">{{ t('sec_terms') }}</a><a href="#privacy">{{ t('sec_privacy') }}</a></nav>
+  <div>
+    <section id="about"><h2>{{ t('sec_about') }}</h2>{{ paragraphs(shop.about_text) }}</section>
+    <section id="contact"><h2>{{ t('sec_contact') }}</h2>
+      <dl class="contact">
+        <div><dt>{{ t('address_lbl') }}</dt><dd>{{ shop.address }}{% if shop.map_link %}<br><a class="muted" href="{{ shop.map_link }}" target="_blank" rel="noopener noreferrer">{{ t('open_map') }}</a>{% endif %}</dd></div>
+        <div><dt>{{ t('phone') }}</dt><dd>{{ shop.phone }}</dd></div>
+        <div><dt>{{ t('email') }}</dt><dd>{{ shop.email }}</dd></div>
+        <div><dt>{{ t('hours_lbl') }}</dt><dd>{{ shop.hours }}</dd></div>
+      </dl></section>
+    <section id="delivery"><h2>{{ t('sec_delivery') }}</h2>{{ paragraphs(shop.delivery_text) }}</section>
+    <section id="terms"><h2>{{ t('sec_terms') }}</h2>{{ paragraphs(shop.terms_text) }}</section>
+    <section id="privacy"><h2>{{ t('sec_privacy') }}</h2>{{ paragraphs(shop.privacy_text) }}</section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, device, stars, heart with context %}
+{% block title %}{{ p.name }} | TekanMobile{% endblock %}
+{% block description %}{{ p.name }} — {{ p.price|money }}. {{ t('site_desc') }}{% endblock %}
+
+{% block head_extra %}{% if p.variants|length > 1 %}<style>
+/* Цена меняется вместе с выбранным вариантом памяти: чистый CSS (:has), без JavaScript */
+@supports selector(:has(*)){.vp-base{display:none}
+{% for v in p.variants %}.pdp:has(#v{{ v.id }}:checked) .vp{{ v.id }}{display:block}
+{% endfor %}}
+</style>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / <a href="{{ url_for('catalog', slug=p.category.slug) }}">{{ p.category.title }}</a> / {{ p.name }}</div>
+
+<section class="pdp">
+  {% set pics = p.gallery[:8] %}
+  <div class="gal">
+    {% if pics|length > 1 %}
+    {% for f in pics %}<input type="radio" name="gal" id="g{{ loop.index }}" {{ 'checked' if loop.first }} aria-label="{{ loop.index }}">{% endfor %}
+    <div class="main">{% for f in pics %}<figure class="shot"><img src="{{ url_for('static', filename='img/products/' ~ f) }}" alt="{{ p.name }} {{ loop.index }}"></figure>{% endfor %}</div>
+    <div class="thumbs">{% for f in pics %}<label for="g{{ loop.index }}"><img src="{{ url_for('static', filename='img/products/' ~ f) }}" alt="" loading="lazy"></label>{% endfor %}</div>
+    {% else %}<div class="main">{{ device(p) }}</div>{% endif %}
+  </div>
+
+  <div class="info">
+    <h1>{{ p.name }}</h1>
+    <div class="meta">{{ stars(p.rating, t('reviews_n', n=p.reviews)) }}<span>{{ t('sku') }}: {{ p.sku }}</span><span>{{ t('brand') }}: <b>{{ p.brand }}</b></span>
+      {% if not p.variants %}{% if p.stock > 0 %}<span class="ok">● {{ t('in_stock') }}</span>{% else %}<span class="no">● {{ t('out_of_stock') }}</span>{% endif %}{% endif %}</div>
+
+    {% if p.variants|length > 1 %}
+    {# Базовая цена «от» видна, пока браузер не поддерживает :has; иначе показывается цена выбранного варианта #}
+    <div class="vp-base"><div class="bigprice"><small>{{ t('price_from') }}</small><b>{{ p.price|money }}</b></div></div>
+    {% endif %}
+    {% for v in p.variants %}
+    <div class="vp vp{{ v.id }}{{ ' solo' if p.variants|length == 1 }}">
+      <div class="bigprice"><b>{{ v.price|money }}</b>{% if v.old_price %}<s>{{ v.old_price|money }}</s><span class="pill">−{{ v.discount }}%</span>{% endif %}</div>
+      <div class="vstock">{% if v.stock > 0 %}<span class="ok">● {{ t('in_stock') }}</span>{% if v.stock <= 3 %} <span class="muted">· {{ t('last_left', n=v.stock) }}</span>{% endif %}{% else %}<span class="no">● {{ t('out_of_stock') }}</span>{% endif %}</div>
+    </div>
+    {% else %}
+    <div class="bigprice"><b>{{ p.price|money }}</b>{% if p.old_price %}<s>{{ p.old_price|money }}</s><span class="pill">−{{ p.discount }}%</span>{% endif %}</div>
+    {% endfor %}
+
+    <form method="post" action="{{ url_for('cart_add') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="pid" value="{{ p.id }}">
+      <input type="hidden" name="next" value="{{ current_path }}">
+
+      {% if p.variants|length > 1 %}
+      <fieldset class="opt"><legend>{{ t('variant_legend') }}</legend>
+        <div class="chips">{% for v in p.variants %}
+          <label class="chip{{ ' off' if v.stock < 1 }}"><input type="radio" name="variant" id="v{{ v.id }}" value="{{ v.id }}" {{ 'checked' if v.id == default_vid }} {{ 'disabled' if v.stock < 1 }}><span>{{ v.name }}<em>{{ v.price|money }}</em></span></label>{% endfor %}
+        </div></fieldset>
+      {% elif p.variants %}<input type="hidden" name="variant" value="{{ p.variants[0].id }}">{% endif %}
+
+      {% for name, values in p.options.items() %}
+      <fieldset class="opt"><legend>{{ name }}</legend>
+        <div class="chips">{% for v in values %}
+          <label class="chip"><input type="radio" name="opt_{{ name }}" value="{{ v }}" {{ 'checked' if loop.first }}><span>{{ v }}</span></label>{% endfor %}
+        </div></fieldset>
+      {% endfor %}
+
+      {% if p.colors %}
+      <fieldset class="opt"><legend>{{ t('color') }}</legend>
+        <div class="chips">{% for cname, chex in p.colors %}
+          <label class="sw" title="{{ cname }}"><input type="radio" name="color" value="{{ cname }}" {{ 'checked' if loop.first }}><span style="background:{{ chex }}"></span><em>{{ cname }}</em></label>{% endfor %}
+        </div></fieldset>
+      {% endif %}
+
+      <div class="buyrow">
+        <label class="sr" for="qty">{{ t('qty') }}</label>
+        <select id="qty" name="qty" class="qtysel">{% for n in range(1, [p.stock, 10]|min + 1) %}<option>{{ n }}</option>{% endfor %}</select>
+        {% if p.stock > 0 %}
+        <button class="btn" type="submit">{{ t('add_to_cart') }}</button>
+        <button class="btn dark" type="submit" name="go" value="cart">{{ t('buy_now') }}</button>
+        {% else %}<button class="btn" disabled>{{ t('out_of_stock') }}</button>{% endif %}
+      </div>
+      {% if not user and p.stock > 0 %}<p class="muted small">{{ t('order_login_note') }}</p>{% endif %}
+    </form>
+    <div class="wishrow">{{ heart(p, inline=True) }}<span>{{ t('in_wishlist') if p.id in wish_ids else t('wish_add') }}</span></div>
+
+    <div class="deliv">
+      <div>{{ icons.truck }}<span>{{ t('deliv1', free=shop.free_from) }}</span></div>
+      <div>{{ icons.store }}<span>{{ t('deliv2') }}</span></div>
+      <div>{{ icons.shield }}<span>{{ t('deliv3', w=(p.specs|last)[1] if p.specs else t('default_warranty')) }}</span></div>
+      <div>{{ icons.card }}<span>{{ t('pay_on_delivery') }}</span></div>
+    </div>
+  </div>
+</section>
+
+{# Вкладки на чистом CSS (радиокнопки) #}
+<section class="tabs">
+  <input type="radio" name="tab" id="t1" checked><input type="radio" name="tab" id="t2"><input type="radio" name="tab" id="t3">
+  <div class="tabbar"><label for="t1">{{ t('tab_specs') }}</label><label for="t2">{{ t('tab_desc') }}</label><label for="t3">{{ t('tab_reviews', n=p.reviews) }}</label></div>
+  <div class="tabbody b1">
+    <table class="spec">
+      <tr><td>{{ t('brand') }}</td><td>{{ p.brand }}</td></tr><tr><td>{{ t('model') }}</td><td>{{ p.name }}</td></tr>
+      {% for k, v in p.specs %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="tabbody b2"><p>{{ p.description }}</p><p>{{ t('desc_extra') }}</p></div>
+  <div class="tabbody b3"><p class="muted">{{ t('reviews_stub') }}</p></div>
+</section>
+
+<section class="sec"><div class="sec-h"><h2>{{ t('similar') }}</h2></div>
+  <div class="grid">{% for s in similar %}{{ card(s) }}{% endfor %}</div></section>
+{% endblock %}

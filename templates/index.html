@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, device, cat_icon, cat_thumb with context %}
+
+{% block head_extra %}{% if slides|length > 1 %}{% set w = 100 / slides|length %}
+<style>
+.hero{--dur:{{ slides|length * 6 }}s}
+@keyframes fade{0%{opacity:0;visibility:hidden}{{ '%.2f'|format(w * 0.09) }}%,{{ '%.2f'|format(w * 0.9) }}%{opacity:1;visibility:visible}{{ '%.2f'|format(w) }}%,100%{opacity:0;visibility:hidden}}
+@keyframes dot{0%,{{ '%.2f'|format(w * 0.9) }}%{background:#fff}{{ '%.2f'|format(w) }}%,100%{background:#ffffff55}}
+</style>{% endif %}{% endblock %}
+
+{% block content %}
+{% if slides %}
+{# Слайдер на чистом CSS: слайды сменяются анимацией, JS не нужен. Слайды, фото и тексты редактируются в админке. #}
+{% set n = slides|length %}{% set art_color = {'blue':'#9fb7d6','purple':'#d2b6f0','green':'#9fe3c9','dark':'#c9ccd1'} %}
+<section class="hero" aria-label="{{ t('hero_aria') }}">
+  {% for b in slides %}
+  <div class="slide th-{{ b.theme }}{{ ' photo' if b.image }}{{ ' only' if n == 1 }}" style="--d:{{ (loop.index0 * 6 - 0.6)|round(1) }}s{% if b.image %};background-image:url('{{ url_for('static', filename='img/banners/' ~ b.image) }}'){% endif %}">
+    <div class="txt">{% if b.tag %}<span class="tag">{{ b.tag }}</span>{% endif %}<h1>{{ b.title }}</h1>{% if b.text %}<p>{{ b.text }}</p>{% endif %}{% if b.link and b.cta %}<a class="btn" href="{{ b.link|link_url }}">{{ b.cta }}</a>{% endif %}</div>
+    {% if not b.image %}<div class="art">{{ device({'icon': b.icon, 'color': art_color[b.theme], 'image': None, 'name': ''}) }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% if n > 1 %}<div class="dots" aria-hidden="true">{% for b in slides %}<i style="--d:{{ (loop.index0 * 6 - 0.6)|round(1) }}s"></i>{% endfor %}</div>{% endif %}
+</section>
+{% endif %}
+
+<section class="perks">
+  <div class="perk">{{ icons.truck }}<div><b>{{ t('perk1_t') }}</b><span>{{ t('perk1_d') }}</span></div></div>
+  <div class="perk">{{ icons.shield }}<div><b>{{ t('perk2_t') }}</b><span>{{ t('perk2_d') }}</span></div></div>
+  <div class="perk">{{ icons.card }}<div><b>{{ t('perk3_t') }}</b><span>{{ t('perk3_d') }}</span></div></div>
+  <div class="perk">{{ icons.chat }}<div><b>{{ t('perk4_t') }}</b><span>{{ t('perk4_d') }}</span></div></div>
+</section>
+
+<section class="sec"><div class="sec-h"><h2>{{ t('categories') }}</h2></div>
+  <div class="catgrid">
+    {% for c in nav_categories %}<a class="cat" href="{{ url_for('catalog', slug=c.slug) }}">{{ cat_thumb(c) }}{{ c.title }}</a>{% endfor %}
+  </div></section>
+
+<section class="sec"><div class="sec-h"><h2>{{ t('best_sellers') }}</h2><a href="{{ url_for('catalog', slug='all') }}">{{ t('all_products_arrow') }}</a></div>
+  <div class="grid">{% for p in hits %}{{ card(p) }}{% else %}<p class="empty-state">{{ t('no_products_yet') }}</p>{% endfor %}</div></section>
+
+<section class="promo">
+  <div class="pb a"><h3>{{ shop.promo1_h }}</h3><p>{{ shop.promo1_p }}</p>{% if shop.promo1_link and shop.promo1_cta %}<a class="btn" href="{{ shop.promo1_link|link_url }}">{{ shop.promo1_cta }}</a>{% endif %}</div>
+  <div class="pb b"><h3>{{ shop.promo2_h }}</h3><p>{{ shop.promo2_p }}</p>{% if shop.promo2_link and shop.promo2_cta %}<a class="btn" href="{{ shop.promo2_link|link_url }}">{{ shop.promo2_cta }}</a>{% endif %}</div>
+</section>
+
+{% if sale %}<section class="sec"><div class="sec-h"><h2>{{ t('deals') }}</h2><a href="{{ url_for('catalog', slug='sale') }}">{{ t('all_sale_arrow') }}</a></div>
+  <div class="grid">{% for p in sale %}{{ card(p) }}{% endfor %}</div></section>{% endif %}
+
+{% if new %}<section class="sec"><div class="sec-h"><h2>{{ t('new_arrivals') }}</h2><a href="{{ url_for('catalog', slug='new') }}">{{ t('all_new_arrow') }}</a></div>
+  <div class="grid">{% for p in new %}{{ card(p) }}{% endfor %}</div></section>{% endif %}
+
+{% if brands %}<section class="sec"><div class="sec-h"><h2>{{ t('brands') }}</h2></div>
+  <div class="brands">{% for b in brands %}<a href="{{ url_for('search', q=b) }}">{{ b }}</a>{% endfor %}</div></section>{% endif %}
+
+<section class="news">
+  <div><h2>{{ t('news_h') }}</h2><span>{{ t('news_p') }}</span></div>
+  <form method="post" action="{{ url_for('subscribe') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ current_path }}">
+    <label class="sr" for="newsMail">{{ t('email') }}</label>
+    <input id="newsMail" name="email" type="email" required placeholder="{{ t('your_email') }}"><button class="btn" type="submit">{{ t('subscribe') }}</button>
+  </form>
+</section>
+{% endblock %}

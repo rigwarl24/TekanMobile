@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block title %}Заказ №{{ o.id }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('admin.orders') }}">Заказы</a> / №{{ o.id }}</div>
+<div class="sec-h"><h2>Заказ №{{ o.id }} <small>от {{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</small></h2></div>
+<div class="cartwrap">
+  <div class="cartlines">
+    <table class="spec">
+      {% for i in o.items %}<tr><td>{{ i.name }}{% if i.options %}<br><small class="muted">{{ i.options }}</small>{% endif %} × {{ i.qty }}</td><td>{{ (i.price * i.qty)|money }}</td></tr>{% endfor %}
+      <tr><td><b>Итого (с доставкой)</b></td><td><b>{{ o.total|money }}</b></td></tr>
+    </table>
+    <h3 class="subh">Клиент</h3>
+    <table class="spec">
+      <tr><td>Имя</td><td>{{ o.name }}</td></tr><tr><td>Телефон</td><td>{{ o.phone }}</td></tr>
+      <tr><td>Получение</td><td>{{ 'Курьер' if o.delivery == 'courier' else 'Самовывоз' }}</td></tr>
+      <tr><td>Адрес</td><td>{{ o.city }}, {{ o.address }}</td></tr>
+      <tr><td>Комментарий</td><td>{{ o.comment or '—' }}</td></tr>
+      <tr><td>Аккаунт</td><td>{{ 'гость' if not o.user_id else 'ID ' ~ o.user_id }}</td></tr>
+    </table>
+  </div>
+  <aside class="sum">
+    <h3>Статус</h3>
+    <p><span class="status st-{{ o.status }}">{{ status_label[o.status] }}</span></p>
+    <form method="post" action="{{ url_for('admin.order_status', oid=o.id) }}" class="formbox" style="border:0;padding:0">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="sr" for="st">Новый статус</label>
+      <select id="st" name="status" class="qtysel" style="width:100%">{% for k, v in statuses %}<option value="{{ k }}" {{ 'selected' if k == o.status }}>{{ v }}</option>{% endfor %}</select>
+      <button class="btn block">Сохранить статус</button>
+    </form>
+    <p class="muted small">При отмене заказа товары возвращаются на склад.</p>
+    <h3 style="margin-top:18px">Написать клиенту</h3>
+    <a class="btn ghost block" href="{{ wa_tr }}" target="_blank" rel="noopener noreferrer">WhatsApp · по-турецки</a>
+    <a class="btn ghost block" href="{{ wa_en }}" target="_blank" rel="noopener noreferrer">WhatsApp · in English</a>
+  </aside>
+</div>
+{% endblock %}

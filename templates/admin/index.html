@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="sec-h"><h2>Обзор</h2></div>
+<div class="stats">
+  <a href="{{ url_for('admin.orders', status='new') }}"><b>{{ stats.new_orders }}</b><span>новых заказов</span></a>
+  <a href="{{ url_for('admin.orders') }}"><b>{{ stats.orders }}</b><span>всего заказов</span></a>
+  <a href="{{ url_for('admin.products') }}"><b>{{ stats.products }}</b><span>товаров</span></a>
+  <div><b>{{ stats.users }}</b><span>покупателей</span></div>
+  <div><b>{{ stats.subscribers }}</b><span>подписчиков</span></div>
+</div>
+<div class="twocol">
+  <section><h3 class="subh">Последние заказы</h3>
+    {% for o in latest %}<a class="order" href="{{ url_for('admin.order', oid=o.id) }}"><div><b>№{{ o.id }}</b> · {{ o.name }} · {{ o.phone }}</div><div>{{ o.total|money }} · <span class="status">{{ status_label[o.status] }}</span></div></a>
+    {% else %}<p class="muted">Заказов пока нет.</p>{% endfor %}</section>
+  <section><h3 class="subh">Заканчиваются (остаток 3 и меньше)</h3>
+    {% for p in low %}<a class="order" href="{{ url_for('admin.product_form', pid=p.id) }}"><div><b>{{ p.name }}</b></div><div>Остаток: <b>{{ p.stock }}</b></div></a>
+    {% else %}<p class="muted">Всё в наличии.</p>{% endfor %}</section>
+</div>
+{% endblock %}

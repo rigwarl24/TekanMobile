@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}Товары{% endblock %}
+{% block content %}
+<div class="sec-h"><h2>Товары <small>{{ items|length }}</small></h2>
+  <form class="sortform" method="get"><label class="sr" for="q">Поиск</label><input id="q" name="q" value="{{ q }}" placeholder="Название…" class="qtysel"><button class="btn ghost small">Найти</button></form>
+  <a class="btn small" href="{{ url_for('admin.product_form') }}">+ Добавить товар</a></div>
+<div class="tablewrap"><table class="adtable">
+  <thead><tr><th></th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr></thead>
+  <tbody>{% for p in items %}
+    <tr><td class="ph">{% if p.cover %}<img src="{{ url_for('static', filename='img/products/' ~ p.cover) }}" alt="">{% else %}<span class="muted small">значок</span>{% endif %}</td>
+      <td><a href="{{ url_for('admin.product_form', pid=p.id) }}"><b>{{ p.name }}</b></a><br><small class="muted">{{ p.sku }} · {{ p.brand }}</small></td>
+      <td>{{ p.category.name_tr }}</td>
+      <td>{{ p.price|money }}{% if p.old_price %}<br><s class="muted small">{{ p.old_price|money }}</s>{% endif %}</td>
+      <td>{{ p.stock }}</td>
+      <td class="act2"><a class="btn ghost small" href="{{ url_for('admin.product_form', pid=p.id) }}">Изменить</a>
+        <form method="post" action="{{ url_for('admin.product_delete', pid=p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">Удалить</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="empty-state">Товаров нет.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

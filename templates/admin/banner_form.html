@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Изменить слайд' if b else 'Новый слайд' }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('admin.banners') }}">Слайдер</a> / {{ 'Изменить' if b else 'Новый слайд' }}</div>
+<div class="sec-h"><h2>{{ 'Изменить слайд' if b else 'Новый слайд' }}</h2></div>
+<form class="adform" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <fieldset class="box"><legend>Картинка</legend>
+    {% if b and b.image %}<p><img class="adbanner" src="{{ url_for('static', filename='img/banners/' ~ b.image) }}" alt=""></p>
+      <label class="inl"><input type="checkbox" name="remove_image" value="1"> удалить фото (слайд станет цветным со значком)</label>{% endif %}
+    <label for="image">{{ 'Заменить фото' if b and b.image else 'Загрузить фото' }}. Лучше широкое, примерно 1600×600 пикселей, JPG/PNG/WEBP до 6 МБ. Слева на фото ложится текст, поэтому важные детали держите справа.</label>
+    <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+    <div class="g2">
+      <div><label for="theme">Цвет фона (если нет фото)</label><select id="theme" name="theme">{% for k, v in themes %}<option value="{{ k }}" {{ 'selected' if f.theme == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="icon">Значок справа (если нет фото)</label><select id="icon" name="icon">{% for k, v in icons %}<option value="{{ k }}" {{ 'selected' if f.icon == k }}>{{ v }}</option>{% endfor %}</select></div>
+    </div>
+  </fieldset>
+  <div class="g2 langs2">
+    <fieldset class="box"><legend>🇹🇷 Türkçe</legend>
+      <label for="tag_tr">Маленькая надпись над заголовком</label><input id="tag_tr" name="tag_tr" value="{{ f.tag_tr }}" maxlength="100">
+      <label for="title_tr">Заголовок *</label><input id="title_tr" name="title_tr" value="{{ f.title_tr }}" maxlength="200" required>
+      <label for="text_tr">Текст</label><textarea id="text_tr" name="text_tr" rows="3" maxlength="400">{{ f.text_tr }}</textarea>
+      <label for="cta_tr">Текст кнопки</label><input id="cta_tr" name="cta_tr" value="{{ f.cta_tr }}" maxlength="60">
+    </fieldset>
+    <fieldset class="box"><legend>🇬🇧 English</legend>
+      <label for="tag_en">Small label above the title</label><input id="tag_en" name="tag_en" value="{{ f.tag_en }}" maxlength="100">
+      <label for="title_en">Title *</label><input id="title_en" name="title_en" value="{{ f.title_en }}" maxlength="200" required>
+      <label for="text_en">Text</label><textarea id="text_en" name="text_en" rows="3" maxlength="400">{{ f.text_en }}</textarea>
+      <label for="cta_en">Button text</label><input id="cta_en" name="cta_en" value="{{ f.cta_en }}" maxlength="60">
+    </fieldset>
+  </div>
+  <fieldset class="box"><legend>Ссылка и показ</legend>
+    <label for="link">Куда ведёт кнопка: путь внутри сайта (<code>catalog/phones</code>, <code>catalog/sale</code>, <code>product/5</code>) или полный адрес <code>https://…</code>. Пусто = кнопки нет.</label>
+    <input id="link" name="link" value="{{ f.link }}" maxlength="255">
+    <label class="inl"><input type="checkbox" name="active" value="1" {{ 'checked' if f.active }}> показывать на сайте</label>
+  </fieldset>
+  <div class="formbtns"><button class="btn" type="submit">Сохранить</button><a class="btn ghost" href="{{ url_for('admin.banners') }}">Отмена</a></div>
+</form>
+{% endblock %}

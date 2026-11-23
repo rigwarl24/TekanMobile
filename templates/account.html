@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('my_orders') }} | TekanMobile{% endblock %}
+{% block content %}
+<div class="sec-h"><h2>{{ t('hello', name=user.name) }}</h2>
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">{{ t('logout') }}</button></form></div>
+<p class="muted">{{ user.email }}</p>
+<h3 class="subh">{{ t('orders_h') }}</h3>
+{% for o in orders %}
+<div class="order"><div><b>{{ t('order_n_date', id=o.id) }}</b> <span class="muted">{{ t('date_from', date=o.created_at.strftime('%d.%m.%Y')) }}</span></div>
+  <div>{% for i in o.items %}{{ i.name }} × {{ i.qty }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+  <div><b>{{ o.total|money }}</b> · <span class="status">{{ t('st_' ~ o.status) if ('st_' ~ o.status) in config.STATUS_KEYS else o.status }}</span></div></div>
+{% else %}<p class="empty-state">{{ t('no_orders') }} <a href="{{ url_for('catalog', slug='all') }}">{{ t('go_catalog') }}</a></p>{% endfor %}
+{% endblock %}

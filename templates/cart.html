@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import device with context %}
+{% block title %}{{ t('cart_title') }} | TekanMobile{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {{ t('cart_title') }}</div>
+<div class="sec-h"><h2>{{ t('cart_title') }}</h2></div>
+
+{% if lines %}
+<div class="cartwrap">
+  <div class="cartlines">
+    {% for l in lines %}
+    <div class="line">
+      <a class="thumb" href="{{ url_for('product', pid=l.p.id) }}">{{ device(l.p) }}</a>
+      <div class="ld">
+        <a href="{{ url_for('product', pid=l.p.id) }}"><b>{{ l.p.name }}</b></a>
+        {% if l.opt %}<small>{{ l.opt }}</small>{% endif %}
+        <small>{{ t('per_unit', price=l.unit|money) }}</small>
+        <div class="qtybox">
+          <form method="post" action="{{ url_for('cart_update') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="idx" value="{{ l.idx }}"><input type="hidden" name="delta" value="-1"><button aria-label="{{ t('less') }}">−</button></form>
+          <span>{{ l.qty }}</span>
+          <form method="post" action="{{ url_for('cart_update') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="idx" value="{{ l.idx }}"><input type="hidden" name="delta" value="1"><button aria-label="{{ t('more') }}">+</button></form>
+        </div>
+      </div>
+      <div class="lr"><b>{{ l.sub|money }}</b>
+        <form method="post" action="{{ url_for('cart_remove') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="idx" value="{{ l.idx }}"><button class="rm">{{ t('remove') }}</button></form></div>
+    </div>
+    {% endfor %}
+  </div>
+  <aside class="sum">
+    <h3>{{ t('your_order') }}</h3>
+    <div class="row"><span>{{ t('items') }}</span><b>{{ total|money }}</b></div>
+    <div class="row"><span>{{ t('delivery') }}</span><b>{% if total >= shop.free_from %}{{ t('free') }}{% else %}{{ t('from_price', price=shop.delivery_price|money) }}{% endif %}</b></div>
+    {% if total < shop.free_from %}<p class="muted small">{{ t('till_free', amount=(shop.free_from - total)|money) }}</p>{% endif %}
+    {% if not user %}<p class="muted small">{{ t('order_login_note') }}</p>{% endif %}
+    <a class="btn block" href="{{ url_for('checkout') }}">{{ t('checkout') if user else t('checkout_login') }}</a>
+    <a class="btn ghost block" href="{{ url_for('catalog', slug='all') }}">{{ t('continue_shopping') }}</a>
+  </aside>
+</div>
+{% else %}
+<p class="empty-state">{{ t('cart_empty') }} <a href="{{ url_for('catalog', slug='all') }}">{{ t('go_catalog') }}</a></p>
+{% endif %}
+{% endblock %}

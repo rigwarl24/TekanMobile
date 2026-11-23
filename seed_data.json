@@ -1,0 +1,1790 @@
+{
+ "categories": [
+  {
+   "slug": "mobile",
+   "icon": "phone",
+   "position": 0,
+   "name_tr": "Mobil Teknoloji",
+   "name_en": "Mobile Technology"
+  },
+  {
+   "slug": "phones",
+   "icon": "phone",
+   "position": 0,
+   "name_tr": "Akıllı Telefonlar",
+   "name_en": "Smartphones",
+   "parent": "mobile"
+  },
+  {
+   "slug": "tablets",
+   "icon": "tablet",
+   "position": 1,
+   "name_tr": "Tabletler",
+   "name_en": "Tablets",
+   "parent": "mobile"
+  },
+  {
+   "slug": "watches",
+   "icon": "watch",
+   "position": 2,
+   "name_tr": "Akıllı Saatler",
+   "name_en": "Smartwatches",
+   "parent": "mobile"
+  },
+  {
+   "slug": "audio",
+   "icon": "buds",
+   "position": 3,
+   "name_tr": "Ses Ürünleri",
+   "name_en": "Audio",
+   "parent": "mobile"
+  },
+  {
+   "slug": "acc",
+   "icon": "charger",
+   "position": 4,
+   "name_tr": "Aksesuarlar",
+   "name_en": "Accessories",
+   "parent": "mobile"
+  },
+  {
+   "slug": "computer",
+   "icon": "laptop",
+   "position": 1,
+   "name_tr": "Bilgisayar Teknolojisi",
+   "name_en": "Computer Technology"
+  },
+  {
+   "slug": "laptops",
+   "icon": "laptop",
+   "position": 0,
+   "name_tr": "Dizüstü Bilgisayarlar",
+   "name_en": "Laptops",
+   "parent": "computer"
+  },
+  {
+   "slug": "monitors",
+   "icon": "monitor",
+   "position": 1,
+   "name_tr": "Monitörler",
+   "name_en": "Monitors",
+   "parent": "computer"
+  },
+  {
+   "slug": "peripherals",
+   "icon": "keyboard",
+   "position": 2,
+   "name_tr": "Klavye ve Fare",
+   "name_en": "Keyboards & Mice",
+   "parent": "computer"
+  },
+  {
+   "slug": "gaming",
+   "icon": "gamepad",
+   "position": 2,
+   "name_tr": "Oyun Dünyası",
+   "name_en": "Game Zone"
+  },
+  {
+   "slug": "consoles",
+   "icon": "gamepad",
+   "position": 0,
+   "name_tr": "Oyun Konsolları",
+   "name_en": "Consoles",
+   "parent": "gaming"
+  },
+  {
+   "slug": "gamepads",
+   "icon": "gamepad",
+   "position": 1,
+   "name_tr": "Oyun Kolları",
+   "name_en": "Controllers",
+   "parent": "gaming"
+  },
+  {
+   "slug": "gaming-audio",
+   "icon": "head",
+   "position": 2,
+   "name_tr": "Oyuncu Kulaklıkları",
+   "name_en": "Gaming Headsets",
+   "parent": "gaming"
+  },
+  {
+   "slug": "home",
+   "icon": "home",
+   "position": 3,
+   "name_tr": "Ev Teknolojisi",
+   "name_en": "Home Technology"
+  },
+  {
+   "slug": "smart-home",
+   "icon": "home",
+   "position": 0,
+   "name_tr": "Akıllı Ev",
+   "name_en": "Smart Home",
+   "parent": "home"
+  },
+  {
+   "slug": "tv",
+   "icon": "tv",
+   "position": 1,
+   "name_tr": "Televizyon ve Ses",
+   "name_en": "TV & Sound",
+   "parent": "home"
+  },
+  {
+   "slug": "vacuum",
+   "icon": "vacuum",
+   "position": 2,
+   "name_tr": "Robot Süpürgeler",
+   "name_en": "Robot Vacuums",
+   "parent": "home"
+  },
+  {
+   "slug": "beauty",
+   "icon": "sparkle",
+   "position": 4,
+   "name_tr": "Sağlık ve Güzellik",
+   "name_en": "Wellness & Beauty"
+  },
+  {
+   "slug": "hair",
+   "icon": "dryer",
+   "position": 0,
+   "name_tr": "Saç Bakımı",
+   "name_en": "Hair Care",
+   "parent": "beauty"
+  },
+  {
+   "slug": "personal-care",
+   "icon": "sparkle",
+   "position": 1,
+   "name_tr": "Kişisel Bakım",
+   "name_en": "Personal Care",
+   "parent": "beauty"
+  },
+  {
+   "slug": "oral-care",
+   "icon": "sparkle",
+   "position": 2,
+   "name_tr": "Ağız Bakımı",
+   "name_en": "Oral Care",
+   "parent": "beauty"
+  },
+  {
+   "slug": "camera",
+   "icon": "camera",
+   "position": 5,
+   "name_tr": "Kamera ve Foto",
+   "name_en": "Camera & Photo"
+  },
+  {
+   "slug": "cameras",
+   "icon": "camera",
+   "position": 0,
+   "name_tr": "Fotoğraf Makineleri",
+   "name_en": "Cameras",
+   "parent": "camera"
+  },
+  {
+   "slug": "action-cams",
+   "icon": "camera",
+   "position": 1,
+   "name_tr": "Aksiyon Kameraları",
+   "name_en": "Action Cameras",
+   "parent": "camera"
+  },
+  {
+   "slug": "drones",
+   "icon": "drone",
+   "position": 2,
+   "name_tr": "Drone ve Gimbal",
+   "name_en": "Drones & Gimbals",
+   "parent": "camera"
+  }
+ ],
+ "products": [
+  {
+   "category": "phones",
+   "brand": "Apple",
+   "name": "Apple iPhone 16 Pro",
+   "price": 79900,
+   "old_price": 84900,
+   "icon": "phone",
+   "color": "#8d8f94",
+   "badge": "hit",
+   "rating": 4.8,
+   "reviews": 126,
+   "stock": 18,
+   "description_tr": "Apple iPhone 16 Pro: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple iPhone 16 Pro: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "6,3\" OLED, 120 Hz"
+    ],
+    [
+     "İşlemci",
+     "Amiral gemisi 3 nm"
+    ],
+    [
+     "Ana kamera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Pil",
+     "Videoda 27 saate kadar"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "6.3\" OLED, 120 Hz"
+    ],
+    [
+     "Processor",
+     "Flagship 3 nm"
+    ],
+    [
+     "Main camera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Battery",
+     "Up to 27 h video"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 79900,
+     "old_price": 84900,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 89500,
+     "old_price": 95100,
+     "stock": 6
+    },
+    {
+     "name_tr": "512 GB",
+     "name_en": "512 GB",
+     "price": 103900,
+     "old_price": 110400,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "phones",
+   "brand": "Samsung",
+   "name": "Samsung Galaxy S25 Ultra",
+   "price": 74500,
+   "old_price": 79900,
+   "icon": "phone",
+   "color": "#3b4a5e",
+   "badge": "sale",
+   "rating": 4.7,
+   "reviews": 88,
+   "stock": 18,
+   "description_tr": "Samsung Galaxy S25 Ultra: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Samsung Galaxy S25 Ultra: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "6,3\" OLED, 120 Hz"
+    ],
+    [
+     "İşlemci",
+     "Amiral gemisi 3 nm"
+    ],
+    [
+     "Ana kamera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Pil",
+     "Videoda 27 saate kadar"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "6.3\" OLED, 120 Hz"
+    ],
+    [
+     "Processor",
+     "Flagship 3 nm"
+    ],
+    [
+     "Main camera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Battery",
+     "Up to 27 h video"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 74500,
+     "old_price": 79900,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 83400,
+     "old_price": 89500,
+     "stock": 6
+    },
+    {
+     "name_tr": "512 GB",
+     "name_en": "512 GB",
+     "price": 96800,
+     "old_price": 103900,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "phones",
+   "brand": "Xiaomi",
+   "name": "Xiaomi 14T",
+   "price": 26900,
+   "old_price": null,
+   "icon": "phone",
+   "color": "#2c6bd6",
+   "badge": "new",
+   "rating": 4.5,
+   "reviews": 41,
+   "stock": 18,
+   "description_tr": "Xiaomi 14T: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Xiaomi 14T: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "6,3\" OLED, 120 Hz"
+    ],
+    [
+     "İşlemci",
+     "Amiral gemisi 3 nm"
+    ],
+    [
+     "Ana kamera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Pil",
+     "Videoda 27 saate kadar"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "6.3\" OLED, 120 Hz"
+    ],
+    [
+     "Processor",
+     "Flagship 3 nm"
+    ],
+    [
+     "Main camera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Battery",
+     "Up to 27 h video"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 26900,
+     "old_price": null,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 30100,
+     "old_price": null,
+     "stock": 6
+    },
+    {
+     "name_tr": "512 GB",
+     "name_en": "512 GB",
+     "price": 35000,
+     "old_price": null,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "phones",
+   "brand": "Apple",
+   "name": "Apple iPhone 15",
+   "price": 48900,
+   "old_price": 54900,
+   "icon": "phone",
+   "color": "#e7b8c4",
+   "badge": "sale",
+   "rating": 4.8,
+   "reviews": 210,
+   "stock": 18,
+   "description_tr": "Apple iPhone 15: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple iPhone 15: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "6,3\" OLED, 120 Hz"
+    ],
+    [
+     "İşlemci",
+     "Amiral gemisi 3 nm"
+    ],
+    [
+     "Ana kamera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Pil",
+     "Videoda 27 saate kadar"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "6.3\" OLED, 120 Hz"
+    ],
+    [
+     "Processor",
+     "Flagship 3 nm"
+    ],
+    [
+     "Main camera",
+     "48 MP + 12 MP + 12 MP"
+    ],
+    [
+     "Battery",
+     "Up to 27 h video"
+    ],
+    [
+     "SIM",
+     "Nano-SIM + eSIM"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 48900,
+     "old_price": 54900,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 54800,
+     "old_price": 61500,
+     "stock": 6
+    },
+    {
+     "name_tr": "512 GB",
+     "name_en": "512 GB",
+     "price": 63600,
+     "old_price": 71400,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "laptops",
+   "brand": "Apple",
+   "name": "Apple MacBook Air 13\" M3",
+   "price": 69900,
+   "old_price": null,
+   "icon": "laptop",
+   "color": "#9aa0a8",
+   "badge": "hit",
+   "rating": 4.9,
+   "reviews": 73,
+   "stock": 18,
+   "description_tr": "Apple MacBook Air 13\" M3: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple MacBook Air 13\" M3: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "13,6\" / 15,6\", IPS"
+    ],
+    [
+     "Bellek",
+     "16 GB"
+    ],
+    [
+     "Depolama",
+     "512 GB SSD"
+    ],
+    [
+     "Pil ömrü",
+     "18 saate kadar"
+    ],
+    [
+     "Ağırlık",
+     "1,24 kg"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "13.6\" / 15.6\", IPS"
+    ],
+    [
+     "Memory",
+     "16 GB"
+    ],
+    [
+     "Storage",
+     "512 GB SSD"
+    ],
+    [
+     "Battery life",
+     "Up to 18 h"
+    ],
+    [
+     "Weight",
+     "1.24 kg"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "8/256",
+     "name_en": "8/256",
+     "price": 69900,
+     "old_price": null,
+     "stock": 8
+    },
+    {
+     "name_tr": "16/512",
+     "name_en": "16/512",
+     "price": 82500,
+     "old_price": null,
+     "stock": 6
+    },
+    {
+     "name_tr": "16/1024",
+     "name_en": "16/1024",
+     "price": 96500,
+     "old_price": null,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "laptops",
+   "brand": "Lenovo",
+   "name": "Lenovo IdeaPad Slim 5 Ryzen 7",
+   "price": 34900,
+   "old_price": 38500,
+   "icon": "laptop",
+   "color": "#5d6572",
+   "badge": "sale",
+   "rating": 4.4,
+   "reviews": 29,
+   "stock": 18,
+   "description_tr": "Lenovo IdeaPad Slim 5 Ryzen 7: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Lenovo IdeaPad Slim 5 Ryzen 7: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "13,6\" / 15,6\", IPS"
+    ],
+    [
+     "Bellek",
+     "16 GB"
+    ],
+    [
+     "Depolama",
+     "512 GB SSD"
+    ],
+    [
+     "Pil ömrü",
+     "18 saate kadar"
+    ],
+    [
+     "Ağırlık",
+     "1,24 kg"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "13.6\" / 15.6\", IPS"
+    ],
+    [
+     "Memory",
+     "16 GB"
+    ],
+    [
+     "Storage",
+     "512 GB SSD"
+    ],
+    [
+     "Battery life",
+     "Up to 18 h"
+    ],
+    [
+     "Weight",
+     "1.24 kg"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "8/256",
+     "name_en": "8/256",
+     "price": 34900,
+     "old_price": 38500,
+     "stock": 8
+    },
+    {
+     "name_tr": "16/512",
+     "name_en": "16/512",
+     "price": 41200,
+     "old_price": 45400,
+     "stock": 6
+    },
+    {
+     "name_tr": "16/1024",
+     "name_en": "16/1024",
+     "price": 48200,
+     "old_price": 53100,
+     "stock": 4
+    }
+   ]
+  },
+  {
+   "category": "tablets",
+   "brand": "Apple",
+   "name": "Apple iPad Air 11\" M2",
+   "price": 36900,
+   "old_price": null,
+   "icon": "tablet",
+   "color": "#6a7fc8",
+   "badge": "new",
+   "rating": 4.8,
+   "reviews": 52,
+   "stock": 14,
+   "description_tr": "Apple iPad Air 11\" M2: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple iPad Air 11\" M2: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "11\", 120 Hz"
+    ],
+    [
+     "Bellek",
+     "128 GB"
+    ],
+    [
+     "Bağlantı",
+     "Wi-Fi 6E"
+    ],
+    [
+     "Pil ömrü",
+     "10 saate kadar"
+    ],
+    [
+     "Kalem",
+     "Destekleniyor"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "11\", 120 Hz"
+    ],
+    [
+     "Memory",
+     "128 GB"
+    ],
+    [
+     "Connectivity",
+     "Wi-Fi 6E"
+    ],
+    [
+     "Battery life",
+     "Up to 10 h"
+    ],
+    [
+     "Stylus",
+     "Supported"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 36900,
+     "old_price": null,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 42100,
+     "old_price": null,
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "category": "tablets",
+   "brand": "Samsung",
+   "name": "Samsung Galaxy Tab S9 FE",
+   "price": 19900,
+   "old_price": 22900,
+   "icon": "tablet",
+   "color": "#3f7f6e",
+   "badge": "sale",
+   "rating": 4.5,
+   "reviews": 37,
+   "stock": 14,
+   "description_tr": "Samsung Galaxy Tab S9 FE: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Samsung Galaxy Tab S9 FE: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "11\", 120 Hz"
+    ],
+    [
+     "Bellek",
+     "128 GB"
+    ],
+    [
+     "Bağlantı",
+     "Wi-Fi 6E"
+    ],
+    [
+     "Pil ömrü",
+     "10 saate kadar"
+    ],
+    [
+     "Kalem",
+     "Destekleniyor"
+    ],
+    [
+     "Garanti",
+     "24 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "11\", 120 Hz"
+    ],
+    [
+     "Memory",
+     "128 GB"
+    ],
+    [
+     "Connectivity",
+     "Wi-Fi 6E"
+    ],
+    [
+     "Battery life",
+     "Up to 10 h"
+    ],
+    [
+     "Stylus",
+     "Supported"
+    ],
+    [
+     "Warranty",
+     "24 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ],
+   "variants": [
+    {
+     "name_tr": "128 GB",
+     "name_en": "128 GB",
+     "price": 19900,
+     "old_price": 22900,
+     "stock": 8
+    },
+    {
+     "name_tr": "256 GB",
+     "name_en": "256 GB",
+     "price": 22700,
+     "old_price": 26100,
+     "stock": 6
+    }
+   ]
+  },
+  {
+   "category": "watches",
+   "brand": "Apple",
+   "name": "Apple Watch Series 10 42mm",
+   "price": 22900,
+   "old_price": null,
+   "icon": "watch",
+   "color": "#2a2d33",
+   "badge": "new",
+   "rating": 4.7,
+   "reviews": 64,
+   "stock": 20,
+   "description_tr": "Apple Watch Series 10 42mm: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple Watch Series 10 42mm: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "OLED, Always-On"
+    ],
+    [
+     "Sensörler",
+     "Nabız, EKG, SpO₂, GPS"
+    ],
+    [
+     "Koruma",
+     "50 m su geçirmezlik"
+    ],
+    [
+     "Pil ömrü",
+     "18 saate kadar"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "OLED, Always-On"
+    ],
+    [
+     "Sensors",
+     "Heart rate, ECG, SpO₂, GPS"
+    ],
+    [
+     "Protection",
+     "50 m water resistance"
+    ],
+    [
+     "Battery life",
+     "Up to 18 h"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ]
+  },
+  {
+   "category": "watches",
+   "brand": "Xiaomi",
+   "name": "Xiaomi Smart Band 9",
+   "price": 1790,
+   "old_price": null,
+   "icon": "watch",
+   "color": "#d9534f",
+   "badge": "",
+   "rating": 4.4,
+   "reviews": 155,
+   "stock": 20,
+   "description_tr": "Xiaomi Smart Band 9: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Xiaomi Smart Band 9: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Ekran",
+     "OLED, Always-On"
+    ],
+    [
+     "Sensörler",
+     "Nabız, EKG, SpO₂, GPS"
+    ],
+    [
+     "Koruma",
+     "50 m su geçirmezlik"
+    ],
+    [
+     "Pil ömrü",
+     "18 saate kadar"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Display",
+     "OLED, Always-On"
+    ],
+    [
+     "Sensors",
+     "Heart rate, ECG, SpO₂, GPS"
+    ],
+    [
+     "Protection",
+     "50 m water resistance"
+    ],
+    [
+     "Battery life",
+     "Up to 18 h"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [
+    [
+     "Grafit",
+     "#3a3d44"
+    ],
+    [
+     "Gümüş",
+     "#c9ccd1"
+    ],
+    [
+     "Mavi",
+     "#3b6fb6"
+    ],
+    [
+     "Pembe",
+     "#e7b8c4"
+    ]
+   ],
+   "colors_en": [
+    [
+     "Graphite",
+     "#3a3d44"
+    ],
+    [
+     "Silver",
+     "#c9ccd1"
+    ],
+    [
+     "Blue",
+     "#3b6fb6"
+    ],
+    [
+     "Pink",
+     "#e7b8c4"
+    ]
+   ]
+  },
+  {
+   "category": "audio",
+   "brand": "Apple",
+   "name": "Apple AirPods Pro 2 USB-C",
+   "price": 9900,
+   "old_price": 11500,
+   "icon": "buds",
+   "color": "#e9ebee",
+   "badge": "sale",
+   "rating": 4.8,
+   "reviews": 302,
+   "stock": 20,
+   "description_tr": "Apple AirPods Pro 2 USB-C: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Apple AirPods Pro 2 USB-C: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Bağlantı",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Gürültü engelleme",
+     "Aktif"
+    ],
+    [
+     "Pil ömrü",
+     "30 saate kadar"
+    ],
+    [
+     "Şarj",
+     "USB-C"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Connectivity",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Noise cancelling",
+     "Active"
+    ],
+    [
+     "Battery life",
+     "Up to 30 h"
+    ],
+    [
+     "Charging",
+     "USB-C"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  },
+  {
+   "category": "audio",
+   "brand": "Sony",
+   "name": "Sony WH-1000XM5 Black",
+   "price": 14900,
+   "old_price": null,
+   "icon": "head",
+   "color": "#1f2228",
+   "badge": "hit",
+   "rating": 4.7,
+   "reviews": 91,
+   "stock": 20,
+   "description_tr": "Sony WH-1000XM5 Black: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Sony WH-1000XM5 Black: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Bağlantı",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Gürültü engelleme",
+     "Aktif"
+    ],
+    [
+     "Pil ömrü",
+     "30 saate kadar"
+    ],
+    [
+     "Şarj",
+     "USB-C"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Connectivity",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Noise cancelling",
+     "Active"
+    ],
+    [
+     "Battery life",
+     "Up to 30 h"
+    ],
+    [
+     "Charging",
+     "USB-C"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  },
+  {
+   "category": "audio",
+   "brand": "JBL",
+   "name": "JBL Flip 6 Bluetooth Speaker",
+   "price": 4900,
+   "old_price": 5700,
+   "icon": "speaker",
+   "color": "#3a7bd5",
+   "badge": "sale",
+   "rating": 4.6,
+   "reviews": 118,
+   "stock": 20,
+   "description_tr": "JBL Flip 6 Bluetooth Speaker: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "JBL Flip 6 Bluetooth Speaker: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Bağlantı",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Gürültü engelleme",
+     "Aktif"
+    ],
+    [
+     "Pil ömrü",
+     "30 saate kadar"
+    ],
+    [
+     "Şarj",
+     "USB-C"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Connectivity",
+     "Bluetooth 5.3"
+    ],
+    [
+     "Noise cancelling",
+     "Active"
+    ],
+    [
+     "Battery life",
+     "Up to 30 h"
+    ],
+    [
+     "Charging",
+     "USB-C"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  },
+  {
+   "category": "acc",
+   "brand": "Anker",
+   "name": "Anker 735 GaN 65W Charger",
+   "price": 1450,
+   "old_price": null,
+   "icon": "charger",
+   "color": "#2b2e35",
+   "badge": "",
+   "rating": 4.6,
+   "reviews": 84,
+   "stock": 20,
+   "description_tr": "Anker 735 GaN 65W Charger: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Anker 735 GaN 65W Charger: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Uyumluluk",
+     "Evrensel"
+    ],
+    [
+     "Güç",
+     "65 W'a kadar"
+    ],
+    [
+     "Portlar",
+     "USB-C / USB-A"
+    ],
+    [
+     "Koruma",
+     "Aşırı ısınma, kısa devre"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Compatibility",
+     "Universal"
+    ],
+    [
+     "Power",
+     "Up to 65 W"
+    ],
+    [
+     "Ports",
+     "USB-C / USB-A"
+    ],
+    [
+     "Protection",
+     "Overheating, short circuit"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  },
+  {
+   "category": "acc",
+   "brand": "Spigen",
+   "name": "Spigen Tough Armor Case for iPhone 16 Pro",
+   "price": 890,
+   "old_price": null,
+   "icon": "case",
+   "color": "#4a5568",
+   "badge": "new",
+   "rating": 4.5,
+   "reviews": 47,
+   "stock": 20,
+   "description_tr": "Spigen Tough Armor Case for iPhone 16 Pro: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Spigen Tough Armor Case for iPhone 16 Pro: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Uyumluluk",
+     "Evrensel"
+    ],
+    [
+     "Güç",
+     "65 W'a kadar"
+    ],
+    [
+     "Portlar",
+     "USB-C / USB-A"
+    ],
+    [
+     "Koruma",
+     "Aşırı ısınma, kısa devre"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Compatibility",
+     "Universal"
+    ],
+    [
+     "Power",
+     "Up to 65 W"
+    ],
+    [
+     "Ports",
+     "USB-C / USB-A"
+    ],
+    [
+     "Protection",
+     "Overheating, short circuit"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  },
+  {
+   "category": "acc",
+   "brand": "Baseus",
+   "name": "Baseus 20000mAh Power Bank 65W",
+   "price": 2190,
+   "old_price": 2590,
+   "icon": "bank",
+   "color": "#2f9e7b",
+   "badge": "sale",
+   "rating": 4.5,
+   "reviews": 60,
+   "stock": 20,
+   "description_tr": "Baseus 20000mAh Power Bank 65W: resmi garantili orijinal cihaz. Teslimattan önce paket içeriğini kontrol eder, kurulumda yardımcı oluruz.",
+   "description_en": "Baseus 20000mAh Power Bank 65W: original device with official warranty. We check the contents before handing it over and help with setup.",
+   "specs_tr": [
+    [
+     "Uyumluluk",
+     "Evrensel"
+    ],
+    [
+     "Güç",
+     "65 W'a kadar"
+    ],
+    [
+     "Portlar",
+     "USB-C / USB-A"
+    ],
+    [
+     "Koruma",
+     "Aşırı ısınma, kısa devre"
+    ],
+    [
+     "Garanti",
+     "12 ay"
+    ]
+   ],
+   "specs_en": [
+    [
+     "Compatibility",
+     "Universal"
+    ],
+    [
+     "Power",
+     "Up to 65 W"
+    ],
+    [
+     "Ports",
+     "USB-C / USB-A"
+    ],
+    [
+     "Protection",
+     "Overheating, short circuit"
+    ],
+    [
+     "Warranty",
+     "12 months"
+    ]
+   ],
+   "options_tr": {},
+   "options_en": {},
+   "colors_tr": [],
+   "colors_en": []
+  }
+ ]
+}

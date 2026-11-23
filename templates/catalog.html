@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, cat_thumb with context %}
+{% block title %}{{ title }} | TekanMobile{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {{ crumb }}</div>
+<div class="sec-h"><h2>{{ title }} <small>{{ t('pcs', n=pag.total) }}</small></h2></div>
+
+{% if subcats %}<nav class="subtiles" aria-label="{{ t('subcats') }}">{% for s in subcats %}<a href="{{ url_for('catalog', slug=s.slug) }}"><span class="thumb">{{ cat_thumb(s) }}</span><span>{{ s.title }}</span></a>{% endfor %}</nav>{% endif %}
+
+<div class="shop">
+  {# Фильтры и сортировка: обычная форма GET, без JavaScript #}
+  <form class="sidefilters" method="get" aria-label="{{ t('filters') }}">
+    <h3>{{ t('filters') }}</h3>
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+
+    <label for="f-sort">{{ t('sort') }}</label>
+    <select id="f-sort" name="sort">{% for key, label in sorts %}<option value="{{ key }}" {{ 'selected' if key == sort }}>{{ label }}</option>{% endfor %}</select>
+
+    {% if cats|length > 1 %}
+    <label for="f-cat">{{ t('category') }}</label>
+    <select id="f-cat" name="cat"><option value="">{{ t('all_cats') }}</option>
+      {% for slug, name, n in cats %}<option value="{{ slug }}" {{ 'selected' if flt.cat == slug }}>{{ name }} ({{ n }})</option>{% endfor %}</select>
+    {% endif %}
+
+    {% if brands|length > 1 or flt.brand %}
+    <label for="f-brand">{{ t('brand') }}</label>
+    <select id="f-brand" name="brand"><option value="">{{ t('all_brands') }}</option>
+      {% for b, n in brands %}<option value="{{ b }}" {{ 'selected' if flt.brand == b }}>{{ b }} ({{ n }})</option>{% endfor %}</select>
+    {% endif %}
+
+    <label for="f-min">{{ t('price_range') }}</label>
+    <div class="range">
+      <input id="f-min" name="min" type="number" min="0" inputmode="numeric" placeholder="{{ t('price_min') }}" value="{{ flt.min if flt.min is not none }}" aria-label="{{ t('price_min') }}">
+      <input id="f-max" name="max" type="number" min="0" inputmode="numeric" placeholder="{{ t('price_max') }}" value="{{ flt.max if flt.max is not none }}" aria-label="{{ t('price_max') }}">
+    </div>
+
+    <label class="inl"><input type="checkbox" name="stock" value="1" {{ 'checked' if flt.stock }}> {{ t('only_in_stock') }}</label>
+
+    <div class="fbtns">
+      <button class="btn" type="submit">{{ t('show') }}</button>
+      {% if active %}<a class="btn ghost" href="{{ url_for(request.endpoint, q=q or None, **request.view_args) }}">{{ t('reset') }}</a>{% endif %}
+    </div>
+  </form>
+
+  <div>
+    <div class="grid">
+      {% for p in pag.items %}{{ card(p) }}
+      {% else %}<p class="empty-state">{{ t('nothing_found') }} <a href="{{ url_for('catalog', slug='all') }}">{{ t('open_catalog') }}</a>.</p>{% endfor %}
+    </div>
+
+    {% if pag.pages > 1 %}
+    <nav class="pager" aria-label="{{ t('pages') }}">
+      {% for n, href in pages %}
+        {% if n == pag.page %}<span class="cur" aria-current="page">{{ n }}</span>
+        {% else %}<a href="{{ href }}">{{ n }}</a>{% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

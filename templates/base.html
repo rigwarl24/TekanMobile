@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('site_title') }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ t('site_desc') }}{% endblock %}">
+  {% if request.url_rule and 'lang' in request.url_rule.arguments %}
+  {% for l in langs %}<link rel="alternate" hreflang="{{ l }}" href="{{ request.host_url.rstrip('/') ~ switch_url(l) }}">{% endfor %}
+  {% endif %}
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+<div class="strip"><div class="wrap">
+  <span>{{ t('strip_delivery') }}</span>
+  <span class="stripr"><span class="hours"><b>{{ shop.phone }}</b> · {{ shop.hours }}</span>
+    <span class="langs" aria-label="{{ t('language') }}">{% for l in langs %}<a href="{{ switch_url(l) }}" hreflang="{{ l }}" lang="{{ l }}" {{ 'aria-current=true class=on' if l == lang }}>{{ l|upper }}</a>{% endfor %}</span></span>
+</div></div>
+
+<header class="head"><div class="wrap">
+  <a class="logo" href="{{ url_for('index') }}" aria-label="{{ t('home_aria') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile"></a>
+
+  <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+    <input name="q" type="search" value="{{ request.args.get('q', '') if request.endpoint == 'search' }}" placeholder="{{ t('search_placeholder') }}" aria-label="{{ t('search') }}" maxlength="80">
+    <button class="go" type="submit">{{ t('search') }}</button>
+  </form>
+
+  <nav class="actions" aria-label="{{ t('account_nav') }}">
+    {% if user %}
+    <a class="act" href="{{ url_for('account') }}">{{ icons.user }}<span>{{ user.name.split()[0] }}</span></a>
+    {% else %}
+    <a class="act" href="{{ url_for('login') }}">{{ icons.user }}<span>{{ t('sign_in') }}</span></a>
+    {% endif %}
+    <a class="act" href="{{ url_for('wishlist') }}">{{ icons.heart }}<span>{{ t('wishlist') }}</span>{% if wish_count %}<i class="badge">{{ wish_count }}</i>{% endif %}</a>
+    <a class="act" href="{{ url_for('cart') }}">{{ icons.cart }}<span>{{ t('cart') }}</span>{% if cart_count %}<i class="badge">{{ cart_count }}</i>{% endif %}</a>
+  </nav>
+</div></header>
+
+{% from "_macros.html" import cat_thumb with context %}
+<nav class="cats" aria-label="{{ t('categories') }}"><div class="wrap">
+  {# Меню категорий без JavaScript: на компьютере открывается при наведении, на телефоне по нажатию (скрытый чекбокс) #}
+  <div class="mega">
+    <input type="checkbox" id="megatoggle" class="megachk" aria-label="{{ t('nav_categories_btn') }}">
+    <label class="catbtn" for="megatoggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>{{ t('nav_categories_btn') }}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    <label class="megaback" for="megatoggle" aria-label="{{ t('menu_close') }}"></label>
+    <div class="megapanel"><ul class="toplist">
+      {% for c in nav_categories %}
+      <li><a class="top" href="{{ url_for('catalog', slug=c.slug) }}"><span class="thumb">{{ cat_thumb(c) }}</span>{{ c.title }}</a>
+        <div class="sub"><a class="suball" href="{{ url_for('catalog', slug=c.slug) }}">{{ t('view_all_in', name=c.title) }} →</a>
+          <div class="subgrid">{% for s in c.children %}<a href="{{ url_for('catalog', slug=s.slug) }}"><span class="thumb">{{ cat_thumb(s) }}</span><span>{{ s.title }}</span></a>{% endfor %}</div></div></li>
+      {% endfor %}
+    </ul></div>
+  </div>
+  <div class="navlinks">
+    <a href="{{ url_for('catalog', slug='new') }}">{{ t('nav_new') }}</a>
+    <a href="{{ url_for('catalog', slug='best') }}">{{ t('nav_best') }}</a>
+    <a href="{{ url_for('about') }}#contact">{{ t('nav_stores') }}</a>
+    <a class="sale" href="{{ url_for('catalog', slug='sale') }}">{{ t('nav_sale') }}</a>
+  </div>
+</div></nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="wrap flashes" role="status">
+  {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+</div>{% endif %}
+{% endwith %}
+
+<main class="wrap">{% block content %}{% endblock %}</main>
+
+<footer><div class="wrap cols">
+  <div><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile"><p>{{ t('footer_about') }}</p></div>
+  <div><h4>{{ t('footer_shop') }}</h4>{% for c in nav_categories[:4] %}<a href="{{ url_for('catalog', slug=c.slug) }}">{{ c.title }}</a>{% endfor %}</div>
+  <div><h4>{{ t('footer_customers') }}</h4><a href="{{ url_for('cart') }}">{{ t('cart') }}</a><a href="{{ url_for('wishlist') }}">{{ t('wishlist') }}</a><a href="{{ url_for('account') }}">{{ t('my_orders') }}</a><a href="{{ url_for('about') }}#delivery">{{ t('sec_delivery') }}</a></div>
+  <div><h4>{{ t('footer_contacts') }}</h4><span>{{ shop.address }}</span><span>{{ shop.email }}</span><span>{{ shop.phone }}</span><a href="{{ url_for('about') }}">{{ t('about_link') }}</a></div>
+</div>
+<div class="wrap copy"><span>{{ t('rights') }}</span><span><a class="inl-a" href="{{ url_for('about') }}#terms">{{ t('terms_link') }}</a> · <a class="inl-a" href="{{ url_for('about') }}#privacy">{{ t('privacy_link') }}</a> · {{ t('prices_in', cur=config.CURRENCY) }}</span></div></footer>
+{% if wa_link %}<a class="wafab" href="{{ wa_link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('wa_chat') }}" title="{{ t('wa_chat') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.2c.3 2.2 2.6 4.5 5 5.3l1.3-1.3-1.9-1-.8.7c-.9-.4-1.8-1.3-2.2-2.2l.7-.8-1-1.9z"/></svg></a>{% endif %}
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_title') }} | TekanMobile{% endblock %}
+{% block content %}
+<form class="formbox narrow" method="post">
+  <h2>{{ t('login_title') }}</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+  <label for="l-mail">{{ t('email') }}</label><input id="l-mail" name="email" type="email" required autocomplete="email" autofocus>
+  <label for="l-pass">{{ t('password') }}</label><input id="l-pass" name="password" type="password" required autocomplete="current-password">
+  <button class="btn block" type="submit">{{ t('login_title') }}</button>
+  <p class="muted">{{ t('no_account') }} <a href="{{ url_for('register', next=next) }}">{{ t('register_link') }}</a></p>
+</form>
+{% endblock %}

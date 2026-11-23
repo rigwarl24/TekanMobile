@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Слайдер{% endblock %}
+{% block content %}
+<div class="sec-h"><h2>Слайдер на главной <small>{{ items|length }}</small></h2><a class="btn small" href="{{ url_for('admin.banner_form') }}">+ Добавить слайд</a></div>
+<p class="muted">Слайды сменяются сами каждые 6 секунд. Порядок: сверху вниз. Скрытый слайд не показывается на сайте. Если слайдов нет, блок на главной пропадает.</p>
+<div class="tablewrap"><table class="adtable">
+  <thead><tr><th>Превью</th><th>Заголовок (TR / EN)</th><th>Ссылка</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+  <tbody>{% for b in items %}
+    <tr><td class="ph wide">{% if b.image %}<img src="{{ url_for('static', filename='img/banners/' ~ b.image) }}" alt="">{% else %}<span class="muted small">без фото ({{ b.theme }})</span>{% endif %}</td>
+      <td><a href="{{ url_for('admin.banner_form', bid=b.id) }}"><b>{{ b.title_tr }}</b></a><br><small class="muted">{{ b.title_en }}</small></td>
+      <td><small>{{ b.link or '—' }}</small></td>
+      <td>{% if b.active %}<span class="status st-done">Показывается</span>{% else %}<span class="muted">Скрыт</span>{% endif %}</td>
+      <td class="act2">
+        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="up"><button class="btn ghost small" aria-label="Выше" {{ 'disabled' if loop.first }}>↑</button></form>
+        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="down"><button class="btn ghost small" aria-label="Ниже" {{ 'disabled' if loop.last }}>↓</button></form></td>
+      <td class="act2"><a class="btn ghost small" href="{{ url_for('admin.banner_form', bid=b.id) }}">Изменить</a>
+        <form method="post" action="{{ url_for('admin.banner_toggle', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">{{ 'Скрыть' if b.active else 'Показать' }}</button></form>
+        <form method="post" action="{{ url_for('admin.banner_delete', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">Удалить</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="empty-state">Слайдов нет. Нажмите «Добавить слайд».</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

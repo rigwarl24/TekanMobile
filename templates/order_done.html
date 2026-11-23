@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ t('order_title', id=o.id) }} | TekanMobile{% endblock %}
+{% block content %}
+<div class="done">
+  <h2>{{ t('order_accepted', id=o.id) }}</h2>
+  <p>{{ t('we_will_call', phone=o.phone) }}</p>
+  <table class="spec">
+    {% for i in o.items %}<tr><td>{{ i.name }}{% if i.options %}<br><small class="muted">{{ i.options }}</small>{% endif %} × {{ i.qty }}</td><td>{{ (i.price * i.qty)|money }}</td></tr>{% endfor %}
+    <tr><td><b>{{ t('total') }}</b></td><td><b>{{ o.total|money }}</b></td></tr>
+    <tr><td>{{ t('receive') }}</td><td>{{ t('courier_to', city=o.city, address=o.address) if o.delivery == 'courier' else t('pickup_short') }}</td></tr>
+  </table>
+  <a class="btn" href="{{ url_for('index') }}">{{ t('back_home') }}</a>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card with context %}
+{% block title %}{{ t('wishlist') }} | TekanMobile{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {{ t('wishlist') }}</div>
+<div class="sec-h"><h2>{{ t('wishlist') }}</h2></div>
+<div class="grid">{% for p in items %}{{ card(p) }}{% else %}<p class="empty-state">{{ t('wishlist_empty') }}</p>{% endfor %}</div>
+{% endblock %}
