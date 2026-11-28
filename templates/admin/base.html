@@ -1,25 +1,28 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ alang }}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{% block title %}Админ-панель{% endblock %} | TekanMobile</title>
+  <title>{% block title %}{{ a('panel') }}{% endblock %} | TekanMobile</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="adm">
+{% set ep = request.endpoint %}
 <header class="admbar"><div class="wrap">
-  <a class="admlogo" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile"><span>Админ-панель</span></a>
-  <nav>
-    <a href="{{ url_for('admin.dashboard') }}">Обзор</a>
-    <a href="{{ url_for('admin.banners') }}">Слайдер</a>
-    <a href="{{ url_for('admin.home') }}">Главная</a>
-    <a href="{{ url_for('admin.products') }}">Товары</a>
-    <a href="{{ url_for('admin.categories') }}">Категории</a>
-    <a href="{{ url_for('admin.orders') }}">Заказы</a>
-    <a href="{{ url_for('admin.settings') }}">Настройки</a>
-    <a href="{{ url_for('index') }}">На сайт →</a>
+  <a class="admlogo" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile"><span>{{ a('panel') }}</span></a>
+  <nav aria-label="{{ a('panel') }}">
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if ep == 'admin.dashboard' }}">{{ a('nav_dashboard') }}</a>
+    <a href="{{ url_for('admin.banners') }}" class="{{ 'on' if ep == 'admin.banners' }}">{{ a('nav_slider') }}</a>
+    <a href="{{ url_for('admin.home') }}" class="{{ 'on' if ep == 'admin.home' }}">{{ a('nav_home') }}</a>
+    <a href="{{ url_for('admin.products') }}" class="{{ 'on' if ep in ('admin.products', 'admin.product_form') }}">{{ a('nav_products') }}</a>
+    <a href="{{ url_for('admin.categories') }}" class="{{ 'on' if ep == 'admin.categories' }}">{{ a('nav_categories') }}</a>
+    <a href="{{ url_for('admin.settings') }}" class="{{ 'on' if ep == 'admin.settings' }}">{{ a('nav_settings') }}</a>
   </nav>
+  <div class="admright">
+    <span class="langs" aria-label="{{ a('panel_lang') }}">{% for l in admin_langs %}<a href="{{ url_for('admin.set_lang', code=l, next=request.full_path.rstrip('?')) }}" lang="{{ l }}" class="{{ 'on' if l == alang }}" {{ 'aria-current=true' if l == alang }}>{{ l|upper }}</a>{% endfor %}</span>
+    <a class="admsite" href="{{ url_for('index', lang=alang) }}" target="_blank" rel="noopener">{{ a('nav_site') }} ↗</a>
+  </div>
 </div></header>
 {% with messages = get_flashed_messages(with_categories=true) %}
 {% if messages %}<div class="wrap flashes" role="status">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>{% endif %}

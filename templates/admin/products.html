@@ -1,19 +1,47 @@
 {% extends "admin/base.html" %}
-{% block title %}Товары{% endblock %}
+{% block title %}{{ a('nav_products') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Товары <small>{{ items|length }}</small></h2>
-  <form class="sortform" method="get"><label class="sr" for="q">Поиск</label><input id="q" name="q" value="{{ q }}" placeholder="Название…" class="qtysel"><button class="btn ghost small">Найти</button></form>
-  <a class="btn small" href="{{ url_for('admin.product_form') }}">+ Добавить товар</a></div>
-<div class="tablewrap"><table class="adtable">
-  <thead><tr><th></th><th>Название</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr></thead>
-  <tbody>{% for p in items %}
-    <tr><td class="ph">{% if p.cover %}<img src="{{ url_for('static', filename='img/products/' ~ p.cover) }}" alt="">{% else %}<span class="muted small">значок</span>{% endif %}</td>
-      <td><a href="{{ url_for('admin.product_form', pid=p.id) }}"><b>{{ p.name }}</b></a><br><small class="muted">{{ p.sku }} · {{ p.brand }}</small></td>
-      <td>{{ p.category.name_tr }}</td>
-      <td>{{ p.price|money }}{% if p.old_price %}<br><s class="muted small">{{ p.old_price|money }}</s>{% endif %}</td>
-      <td>{{ p.stock }}</td>
-      <td class="act2"><a class="btn ghost small" href="{{ url_for('admin.product_form', pid=p.id) }}">Изменить</a>
-        <form method="post" action="{{ url_for('admin.product_delete', pid=p.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">Удалить</button></form></td></tr>
-  {% else %}<tr><td colspan="6" class="empty-state">Товаров нет.</td></tr>{% endfor %}</tbody>
-</table></div>
+<div class="sec-h"><h2>{{ a('nav_products') }} <small>{{ total }}</small></h2>
+  <a class="btn small" href="{{ url_for('admin.product_form') }}">+ {{ a('product_add') }}</a></div>
+
+{# Поиск, категория и сортировка: обычная форма GET (без JavaScript) #}
+<form class="admfilter" method="get" role="search">
+  <div class="af-q"><label for="q">{{ a('search') }}</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ a('product_search_ph') }}" maxlength="80"></div>
+  <div><label for="cat">{{ a('category') }}</label>
+    <select id="cat" name="cat"><option value="">{{ a('all_categories') }}</option>
+      {% for c, lvl in cats %}<option value="{{ c.id }}" {{ 'selected' if cat and cat.id == c.id }}>{{ '— ' if lvl }}{{ c.title }}</option>{% endfor %}</select></div>
+  <div><label for="sort">{{ a('sort_by') }}</label>
+    <select id="sort" name="sort">{% for k, v in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ a(v[0]) }}</option>{% endfor %}</select></div>
+  <div class="af-btns"><button class="btn small">{{ a('show') }}</button>
+    {% if filtered or sort != 'new' %}<a class="btn ghost small" href="{{ url_for('admin.products') }}">{{ a('reset') }}</a>{% endif %}</div>
+</form>
+{% if filtered %}<p class="muted">{{ a('shown_n', n=items|length, total=total) }}</p>{% endif %}
+
+<div class="apgrid">
+  {% for p in items %}
+  <article class="apcard{{ ' off' if p.stock < 1 }}">
+    <a class="apthumb" href="{{ url_for('admin.product_form', pid=p.id) }}" aria-label="{{ p.name }}">
+      {% if p.cover %}<img src="{{ url_for('static', filename='img/products/' ~ p.cover) }}" alt="" loading="lazy">{% else %}<span class="muted small">{{ a('no_photo') }}</span>{% endif %}
+      {% if p.badge %}<span class="pill{{ ' new' if p.badge == 'new' }}">{{ a('badge_' ~ p.badge) }}</span>{% endif %}
+    </a>
+    <div class="apinfo">
+      <h3><a href="{{ url_for('admin.product_form', pid=p.id) }}">{{ p.name }}</a></h3>
+      <small class="muted">{{ p.sku }} · {{ p.brand }}</small>
+      <small class="muted">{{ p.category.title }}</small>
+      <div class="price">{% if p.price_varies %}<small>{{ a('from') }}</small> {% endif %}<b>{{ p.price|money }}</b>{% if p.old_price %}<s>{{ p.old_price|money }}</s>{% endif %}</div>
+      <small>{% if p.stock > 0 %}<span class="ok">● {{ a('in_stock') }}</span>{% else %}<span class="no">● {{ a('not_in_stock') }}</span>{% endif %}
+        · <span class="muted">{{ a('added_on') }} {{ p.created_at.strftime('%d.%m.%Y') if p.created_at else '—' }}</span></small>
+    </div>
+    <div class="apbtns">
+      <a class="btn small" href="{{ url_for('admin.product_form', pid=p.id) }}">{{ a('edit') }}</a>
+      <form method="post" action="{{ url_for('admin.product_delete', pid=p.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <button class="btn ghost small danger">{{ a('delete') }}</button></form>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty-state">{{ a('nothing_found') if filtered else a('no_products') }}</p>
+  {% endfor %}
+</div>
 {% endblock %}

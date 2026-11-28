@@ -3,7 +3,7 @@
 {% block title %}{{ title }} | TekanMobile{% endblock %}
 
 {% block content %}
-<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {{ crumb }}</div>
+<div class="crumbs"><a href="{{ url_for('index') }}">{{ t('home') }}</a> / {% if parent %}<a href="{{ url_for('catalog', slug=parent.slug) }}">{{ parent.title }}</a> / {% endif %}{{ crumb }}</div>
 <div class="sec-h"><h2>{{ title }} <small>{{ t('pcs', n=pag.total) }}</small></h2></div>
 
 {% if subcats %}<nav class="subtiles" aria-label="{{ t('subcats') }}">{% for s in subcats %}<a href="{{ url_for('catalog', slug=s.slug) }}"><span class="thumb">{{ cat_thumb(s) }}</span><span>{{ s.title }}</span></a>{% endfor %}</nav>{% endif %}

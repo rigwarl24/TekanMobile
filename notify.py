@@ -96,7 +96,7 @@ def order_text(order, lang=None):
     lines.append(f"{'Toplam' if tr else 'Total'}: {order.total} {config.CURRENCY}")
     if order.comment:
         lines.append(f"{'Not' if tr else 'Note'}: {order.comment}")
-    lines.append(f"{config.SITE_URL}/{config.ADMIN_PATH}/orders/{order.id}")
+    lines.append(f"{config.SITE_URL}/{config.ADMIN_PATH}/?order={order.id}")
     return "\n".join(lines)
 
 

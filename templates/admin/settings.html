@@ -1,31 +1,26 @@
 {% extends "admin/base.html" %}
-{% block title %}Настройки сайта{% endblock %}
+{% block title %}{{ a('nav_settings') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Настройки сайта</h2></div>
+<div class="sec-h"><h2>{{ a('settings_h') }}</h2></div>
 <form class="adform" method="post">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   {% for title, fields in groups %}
-  <fieldset class="box"><legend>{{ title }}</legend>
+  <fieldset class="box"><legend>{{ a(title) }}</legend>
+    {% if title == 'setg_about' %}<p class="muted small">{{ a('setg_about_help') }}</p>{% endif %}
     {% for key, label, kind, _ in fields %}
       {% if kind == 'two' %}
-      <div class="g2"><div><label for="{{ key }}_tr">{{ label }} · 🇹🇷</label><input id="{{ key }}_tr" name="{{ key }}_tr" value="{{ vals[key][0] }}"></div>
-        <div><label for="{{ key }}_en">{{ label }} · 🇬🇧</label><input id="{{ key }}_en" name="{{ key }}_en" value="{{ vals[key][1] }}"></div></div>
+      <div class="g2"><div><label for="{{ key }}_tr">{{ a(label) }} · 🇹🇷</label><input id="{{ key }}_tr" name="{{ key }}_tr" value="{{ vals[key][0] }}"></div>
+        <div><label for="{{ key }}_en">{{ a(label) }} · 🇬🇧</label><input id="{{ key }}_en" name="{{ key }}_en" value="{{ vals[key][1] }}"></div></div>
       {% elif kind == 'twotext' %}
-      <p class="muted small"><b>{{ label }}</b></p>
+      <p class="muted small"><b>{{ a(label) }}</b></p>
       <div class="g2"><div><label for="{{ key }}_tr">🇹🇷 Türkçe</label><textarea id="{{ key }}_tr" name="{{ key }}_tr" rows="9">{{ vals[key][0] }}</textarea></div>
         <div><label for="{{ key }}_en">🇬🇧 English</label><textarea id="{{ key }}_en" name="{{ key }}_en" rows="9">{{ vals[key][1] }}</textarea></div></div>
       {% else %}
-      <label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" value="{{ vals[key][0] }}" {{ 'inputmode=numeric' if kind == 'int' }}>
+      <label for="{{ key }}">{{ a(label) }}</label><input id="{{ key }}" name="{{ key }}" value="{{ vals[key][0] }}" {{ 'inputmode=numeric' if kind == 'int' }}>
       {% endif %}
     {% endfor %}
   </fieldset>
   {% endfor %}
-  <div class="formbtns"><button class="btn" type="submit">Сохранить настройки</button></div>
+  <div class="formbtns"><button class="btn" type="submit">{{ a('settings_save') }}</button></div>
 </form>
-
-<fieldset class="box"><legend>Уведомления о заказах в WhatsApp</legend>
-  {% if wa_on %}<p>Включено: <b>{{ wa_provider }}</b>. Новый заказ приходит сообщением на номер из <code>WHATSAPP_PHONE</code>.</p>
-    <form method="post" action="{{ url_for('admin.test_whatsapp') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">Отправить тестовое сообщение</button></form>
-  {% else %}<p class="muted">Выключено. Чтобы включить, добавьте в файл <code>.env</code> настройки <code>WHATSAPP_PROVIDER</code>, <code>WHATSAPP_PHONE</code> и ключи (пример в <code>.env.example</code> и в README) и перезапустите сайт.</p>{% endif %}
-</fieldset>
 {% endblock %}

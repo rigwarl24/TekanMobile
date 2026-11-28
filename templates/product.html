@@ -35,7 +35,7 @@
     {% for v in p.variants %}
     <div class="vp vp{{ v.id }}{{ ' solo' if p.variants|length == 1 }}">
       <div class="bigprice"><b>{{ v.price|money }}</b>{% if v.old_price %}<s>{{ v.old_price|money }}</s><span class="pill">−{{ v.discount }}%</span>{% endif %}</div>
-      <div class="vstock">{% if v.stock > 0 %}<span class="ok">● {{ t('in_stock') }}</span>{% if v.stock <= 3 %} <span class="muted">· {{ t('last_left', n=v.stock) }}</span>{% endif %}{% else %}<span class="no">● {{ t('out_of_stock') }}</span>{% endif %}</div>
+      <div class="vstock">{% if v.stock > 0 %}<span class="ok">● {{ t('in_stock') }}</span>{% else %}<span class="no">● {{ t('out_of_stock') }}</span>{% endif %}</div>
     </div>
     {% else %}
     <div class="bigprice"><b>{{ p.price|money }}</b>{% if p.old_price %}<s>{{ p.old_price|money }}</s><span class="pill">−{{ p.discount }}%</span>{% endif %}</div>
@@ -69,7 +69,7 @@
 
       <div class="buyrow">
         <label class="sr" for="qty">{{ t('qty') }}</label>
-        <select id="qty" name="qty" class="qtysel">{% for n in range(1, [p.stock, 10]|min + 1) %}<option>{{ n }}</option>{% endfor %}</select>
+        <select id="qty" name="qty" class="qtysel">{% for n in range(1, 11) %}<option>{{ n }}</option>{% endfor %}</select>
         {% if p.stock > 0 %}
         <button class="btn" type="submit">{{ t('add_to_cart') }}</button>
         <button class="btn dark" type="submit" name="go" value="cart">{{ t('buy_now') }}</button>

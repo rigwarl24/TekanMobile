@@ -9,39 +9,28 @@ from models import Setting, db
 from translations import K, LANGS
 
 # (ключ, подпись в админке, тип, по умолчанию)
+# Подпись — ключ текста из admin_i18n.py (панель показывает её на турецком или английском).
 # тип: 'one' — одно значение для обоих языков; 'two' — отдельно TR и EN; 'twotext' — длинный текст TR и EN;
 #      'int' — число; 'link' — ссылка
 FIELDS = [
-    ("Контакты", [
-        ("phone", "Телефон", "one", "+90 392 000 00 00"),
-        ("email", "E-mail", "one", "info@tekanmobile.com"),
-        ("whatsapp", "WhatsApp магазина (только цифры, с кодом страны, например 905331112233). Включает кнопку «Напишите нам»", "one", ""),
-        ("hours", "Часы работы", "two", ("strip_hours",)),
-        ("city", "Город и страна в подвале сайта", "two", ("footer_city",)),
+    ("setg_contacts", [
+        ("phone", "set_phone", "one", "+90 392 000 00 00"),
+        ("email", "set_email", "one", "info@tekanmobile.com"),
+        ("whatsapp", "set_whatsapp", "one", ""),
+        ("hours", "set_hours", "two", ("strip_hours",)),
+        ("city", "set_city", "two", ("footer_city",)),
     ]),
-    ("Страница «О нас»: адрес и тексты (разметка: пустая строка — новый абзац, «## » — подзаголовок, «- » — пункт списка)", [
-        ("address", "Адрес магазина", "two", ("addr_default",)),
-        ("map_link", "Ссылка на карту (Google Maps, необязательно)", "link", ""),
-        ("about_text", "О магазине", "twotext", ("about_default",)),
-        ("delivery_text", "Доставка и оплата", "twotext", ("delivery_default",)),
-        ("terms_text", "Условия продажи", "twotext", ("terms_default",)),
-        ("privacy_text", "Политика конфиденциальности", "twotext", ("privacy_default",)),
+    ("setg_about", [
+        ("address", "set_address", "two", ("addr_default",)),
+        ("map_link", "set_map_link", "link", ""),
+        ("about_text", "set_about_text", "twotext", ("about_default",)),
+        ("delivery_text", "set_delivery_text", "twotext", ("delivery_default",)),
+        ("terms_text", "set_terms_text", "twotext", ("terms_default",)),
+        ("privacy_text", "set_privacy_text", "twotext", ("privacy_default",)),
     ]),
-    ("Доставка", [
-        ("delivery_price", "Стоимость курьера, TL", "int", str(config.DELIVERY_PRICE)),
-        ("free_from", "Бесплатная доставка от суммы, TL", "int", str(config.FREE_DELIVERY_FROM)),
-    ]),
-    ("Промо-блок 1 (под «Хитами продаж»)", [
-        ("promo1_h", "Заголовок", "two", ("promo1_h",)),
-        ("promo1_p", "Текст", "two", ("promo1_p",)),
-        ("promo1_cta", "Текст кнопки", "two", ("promo1_cta",)),
-        ("promo1_link", "Ссылка кнопки (например catalog/phones или https://…)", "link", "catalog/phones"),
-    ]),
-    ("Промо-блок 2", [
-        ("promo2_h", "Заголовок", "two", ("promo2_h",)),
-        ("promo2_p", "Текст", "two", ("promo2_p",)),
-        ("promo2_cta", "Текст кнопки", "two", ("promo2_cta",)),
-        ("promo2_link", "Ссылка кнопки", "link", "catalog/laptops"),
+    ("setg_delivery", [
+        ("delivery_price", "set_delivery_price", "int", str(config.DELIVERY_PRICE)),
+        ("free_from", "set_free_from", "int", str(config.FREE_DELIVERY_FROM)),
     ]),
 ]
 ALL = {f[0]: f for _, fields in FIELDS for f in fields}

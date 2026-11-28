@@ -1,70 +1,72 @@
 {% extends "admin/base.html" %}
-{% block title %}{{ 'Изменить товар' if p else 'Новый товар' }}{% endblock %}
+{% block title %}{{ a('product_edit') if p else a('product_new') }}{% endblock %}
 {% block content %}
-<div class="crumbs"><a href="{{ url_for('admin.products') }}">Товары</a> / {{ p.name if p else 'Новый товар' }}</div>
-<div class="sec-h"><h2>{{ 'Изменить товар' if p else 'Новый товар' }}</h2></div>
+<div class="crumbs"><a href="{{ url_for('admin.products') }}">{{ a('nav_products') }}</a> / {{ p.name if p else a('product_new') }}</div>
+<div class="sec-h"><h2>{{ a('product_edit') if p else a('product_new') }}</h2>
+  {% if p %}<a class="btn ghost small" href="{{ url_for('product', pid=p.id, lang=alang) }}" target="_blank" rel="noopener">{{ a('view_on_site') }} ↗</a>{% endif %}</div>
 <form class="adform" method="post" enctype="multipart/form-data">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-  <fieldset class="box"><legend>Основное</legend>
+  <fieldset class="box"><legend>{{ a('pf_main') }}</legend>
     <div class="g2">
-      <div><label for="name">Название (одно для обоих языков)</label><input id="name" name="name" value="{{ f.name }}" required maxlength="200"></div>
-      <div><label for="brand">Бренд</label><input id="brand" name="brand" value="{{ f.brand }}" required maxlength="60"></div>
-      <div><label for="category_id">Категория</label>
-        <select id="category_id" name="category_id" required><option value="">— выберите —</option>
-          {% for c, lvl in cats %}<option value="{{ c.id }}" {{ 'selected' if f.category_id == c.id|string }}>{{ '— ' if lvl }}{{ c.name_tr }} / {{ c.name_en }}</option>{% endfor %}</select></div>
-      <div><label for="badge">Метка</label><select id="badge" name="badge">{% for k, v in badges %}<option value="{{ k }}" {{ 'selected' if f.badge == k }}>{{ v }}</option>{% endfor %}</select></div>
-      <div><label for="price">Цена, TL (если нет вариантов)</label><input id="price" name="price" type="number" min="1" value="{{ f.price }}"></div>
-      <div><label for="old_price">Старая цена, TL (для скидки)</label><input id="old_price" name="old_price" type="number" min="1" value="{{ f.old_price }}"></div>
-      <div><label for="stock">Остаток на складе, шт.</label><input id="stock" name="stock" type="number" min="0" value="{{ f.stock }}"></div>
-      <div class="g2in"><div><label for="rating">Рейтинг (0–5)</label><input id="rating" name="rating" value="{{ f.rating }}"></div>
-        <div><label for="reviews">Отзывов</label><input id="reviews" name="reviews" type="number" min="0" value="{{ f.reviews }}"></div></div>
+      <div><label for="name">{{ a('pf_name') }}</label><input id="name" name="name" value="{{ f.name }}" required maxlength="200"></div>
+      <div><label for="brand">{{ a('brand') }}</label><input id="brand" name="brand" value="{{ f.brand }}" required maxlength="60"></div>
+      <div><label for="category_id">{{ a('category') }}</label>
+        <select id="category_id" name="category_id" required><option value="">{{ a('choose') }}</option>
+          {% for c, lvl in cats %}<option value="{{ c.id }}" {{ 'selected' if f.category_id == c.id|string }}>{{ '— ' if lvl }}{{ c.title }}</option>{% endfor %}</select></div>
+      <div><label for="badge">{{ a('pf_badge') }}</label><select id="badge" name="badge">{% for k, v in badges %}<option value="{{ k }}" {{ 'selected' if f.badge == k }}>{{ a(v) }}</option>{% endfor %}</select></div>
+      <div><label for="price">{{ a('pf_price') }}</label><input id="price" name="price" type="number" min="1" value="{{ f.price }}"></div>
+      <div><label for="old_price">{{ a('pf_old_price') }}</label><input id="old_price" name="old_price" type="number" min="1" value="{{ f.old_price }}"></div>
+      <div><label class="inl availbox"><input type="checkbox" name="in_stock" value="1" {{ 'checked' if f.in_stock == '1' }}> {{ a('in_stock') }}</label>
+        <p class="muted small">{{ a('pf_in_stock_help') }}</p></div>
+      <div class="g2in"><div><label for="rating">{{ a('pf_rating') }}</label><input id="rating" name="rating" value="{{ f.rating }}"></div>
+        <div><label for="reviews">{{ a('pf_reviews') }}</label><input id="reviews" name="reviews" type="number" min="0" value="{{ f.reviews }}"></div></div>
     </div>
   </fieldset>
 
-  <fieldset class="box"><legend>Варианты и цены (например память)</legend>
-    <p class="muted small">Если заполнить таблицу, у каждого варианта своя цена и остаток, а покупатель выбирает вариант на странице товара. Склад один: общий остаток и цена «от» считаются сами, поля «Цена», «Старая цена» и «Остаток» выше тогда не используются. Пустая строка игнорируется, чтобы удалить вариант, очистите его строку.</p>
+  <fieldset class="box"><legend>{{ a('pf_variants') }}</legend>
+    <p class="muted small">{{ a('pf_variants_help') }}</p>
     <div class="vscroll"><table class="vtable">
-      <thead><tr><th>Название (TR)</th><th>Name (EN)</th><th>Цена, TL</th><th>Старая цена</th><th>Остаток, шт.</th></tr></thead>
+      <thead><tr><th>{{ a('pf_v_name_tr') }}</th><th>{{ a('pf_v_name_en') }}</th><th>{{ a('pf_v_price') }}</th><th>{{ a('pf_v_old') }}</th><th>{{ a('availability') }}</th></tr></thead>
       {% for r in vrows %}<tr>
-        <td><input type="hidden" name="v_id" value="{{ r.id }}"><input name="v_name_tr" value="{{ r.name_tr }}" maxlength="80" placeholder="256 GB" aria-label="Название TR"></td>
-        <td><input name="v_name_en" value="{{ r.name_en }}" maxlength="80" aria-label="Name EN"></td>
-        <td><input name="v_price" type="number" min="1" value="{{ r.price }}" aria-label="Цена"></td>
-        <td><input name="v_old" type="number" min="1" value="{{ r.old_price }}" aria-label="Старая цена"></td>
-        <td><input name="v_stock" type="number" min="0" value="{{ r.stock }}" aria-label="Остаток"></td></tr>{% endfor %}
+        <td><input type="hidden" name="v_id" value="{{ r.id }}"><input name="v_name_tr" value="{{ r.name_tr }}" maxlength="80" placeholder="256 GB" aria-label="{{ a('pf_v_name_tr') }}"></td>
+        <td><input name="v_name_en" value="{{ r.name_en }}" maxlength="80" aria-label="{{ a('pf_v_name_en') }}"></td>
+        <td><input name="v_price" type="number" min="1" value="{{ r.price }}" aria-label="{{ a('pf_v_price') }}"></td>
+        <td><input name="v_old" type="number" min="1" value="{{ r.old_price }}" aria-label="{{ a('pf_v_old') }}"></td>
+        <td><select name="v_avail" aria-label="{{ a('availability') }}"><option value="1" {{ 'selected' if r.avail }}>{{ a('yes_in_stock') }}</option><option value="0" {{ 'selected' if not r.avail }}>{{ a('no_out_of_stock') }}</option></select></td></tr>{% endfor %}
     </table></div>
   </fieldset>
 
-  <fieldset class="box"><legend>Фото (до {{ max_images }})</legend>
+  <fieldset class="box"><legend>{{ a('pf_photos', n=max_images) }}</legend>
     {% set pics = p.images if p else [] %}
     {% if pics %}<div class="photos">{% for im in pics %}
       <figure><img src="{{ url_for('static', filename='img/products/' ~ im.filename) }}" alt="">
-        <label class="inl"><input type="checkbox" name="img_del" value="{{ im.id }}"> удалить</label>
-        <label>порядок <input type="number" name="img_pos_{{ im.id }}" value="{{ im.position }}"></label></figure>{% endfor %}</div>
-    <p class="muted small">Первое по порядку (меньшее число) фото — главное, оно показывается в каталоге.</p>
+        <label class="inl"><input type="checkbox" name="img_del" value="{{ im.id }}"> {{ a('delete') }}</label>
+        <label>{{ a('order_no') }} <input type="number" name="img_pos_{{ im.id }}" value="{{ im.position }}"></label></figure>{% endfor %}</div>
+    <p class="muted small">{{ a('pf_photo_order_help') }}</p>
     {% elif p and p.image %}<p><img class="adthumb" src="{{ url_for('static', filename='img/products/' ~ p.image) }}" alt=""></p>{% endif %}
-    <label for="images">Добавить фото (можно выбрать несколько; JPG, PNG, WEBP, до 24 МБ за раз, лучше квадратные на белом фоне)</label>
+    <label for="images">{{ a('pf_add_photos') }}</label>
     <input id="images" name="images" type="file" multiple accept="image/png,image/jpeg,image/webp">
-    <details><summary>Значок вместо фото</summary>
-      <div class="g2"><div><label for="icon">Значок</label><select id="icon" name="icon">{% for k, v in icons %}<option value="{{ k }}" {{ 'selected' if f.icon == k }}>{{ v }}</option>{% endfor %}</select></div>
-      <div><label for="color">Цвет значка</label><input id="color" name="color" value="{{ f.color }}" pattern="#[0-9a-fA-F]{6}" placeholder="#8d8f94"></div></div>
+    <details><summary>{{ a('pf_icon_instead') }}</summary>
+      <div class="g2"><div><label for="icon">{{ a('icon') }}</label><select id="icon" name="icon">{% for k, v in icons %}<option value="{{ k }}" {{ 'selected' if f.icon == k }}>{{ a(v) }}</option>{% endfor %}</select></div>
+      <div><label for="color">{{ a('pf_icon_color') }}</label><input id="color" name="color" value="{{ f.color }}" pattern="#[0-9a-fA-F]{6}" placeholder="#8d8f94"></div></div>
     </details>
   </fieldset>
 
   <div class="g2 langs2">
-    <fieldset class="box"><legend>🇹🇷 Türkçe (основной)</legend>
-      <label for="description_tr">Açıklama</label><textarea id="description_tr" name="description_tr" rows="4">{{ f.description_tr }}</textarea>
-      <label for="specs_tr">Özellikler: по строке «Название: значение»</label><textarea id="specs_tr" name="specs_tr" rows="6" placeholder="Ekran: 6,3&quot; OLED">{{ f.specs_tr }}</textarea>
-      <label for="options_tr">Seçenekler: «Название: вариант1, вариант2»</label><textarea id="options_tr" name="options_tr" rows="2" placeholder="Bellek: 128 GB, 256 GB">{{ f.options_tr }}</textarea>
-      <label for="colors_tr">Renkler: «Название: #цвет»</label><textarea id="colors_tr" name="colors_tr" rows="3" placeholder="Grafit: #3a3d44">{{ f.colors_tr }}</textarea>
+    <fieldset class="box"><legend>🇹🇷 Türkçe</legend>
+      <label for="description_tr">{{ a('pf_desc') }}</label><textarea id="description_tr" name="description_tr" rows="4">{{ f.description_tr }}</textarea>
+      <label for="specs_tr">{{ a('pf_specs') }}</label><textarea id="specs_tr" name="specs_tr" rows="6" placeholder="Ekran: 6,3&quot; OLED">{{ f.specs_tr }}</textarea>
+      <label for="options_tr">{{ a('pf_options') }}</label><textarea id="options_tr" name="options_tr" rows="2" placeholder="Bellek: 128 GB, 256 GB">{{ f.options_tr }}</textarea>
+      <label for="colors_tr">{{ a('pf_colors') }}</label><textarea id="colors_tr" name="colors_tr" rows="3" placeholder="Grafit: #3a3d44">{{ f.colors_tr }}</textarea>
     </fieldset>
     <fieldset class="box"><legend>🇬🇧 English</legend>
-      <label for="description_en">Description</label><textarea id="description_en" name="description_en" rows="4">{{ f.description_en }}</textarea>
-      <label for="specs_en">Specifications: «Name: value» per line</label><textarea id="specs_en" name="specs_en" rows="6" placeholder="Display: 6.3&quot; OLED">{{ f.specs_en }}</textarea>
-      <label for="options_en">Options: «Name: option1, option2»</label><textarea id="options_en" name="options_en" rows="2" placeholder="Memory: 128 GB, 256 GB">{{ f.options_en }}</textarea>
-      <label for="colors_en">Colors: «Name: #hex»</label><textarea id="colors_en" name="colors_en" rows="3" placeholder="Graphite: #3a3d44">{{ f.colors_en }}</textarea>
+      <label for="description_en">{{ a('pf_desc') }}</label><textarea id="description_en" name="description_en" rows="4">{{ f.description_en }}</textarea>
+      <label for="specs_en">{{ a('pf_specs') }}</label><textarea id="specs_en" name="specs_en" rows="6" placeholder="Display: 6.3&quot; OLED">{{ f.specs_en }}</textarea>
+      <label for="options_en">{{ a('pf_options') }}</label><textarea id="options_en" name="options_en" rows="2" placeholder="Memory: 128 GB, 256 GB">{{ f.options_en }}</textarea>
+      <label for="colors_en">{{ a('pf_colors') }}</label><textarea id="colors_en" name="colors_en" rows="3" placeholder="Graphite: #3a3d44">{{ f.colors_en }}</textarea>
     </fieldset>
   </div>
-  <p class="muted small">Последняя характеристика в списке показывается как «гарантия» на странице товара. Если английские поля пустые, на английской версии берётся турецкий текст. Варианты (память) и цвета указывайте в обоих языках в одном и том же порядке.</p>
-  <div class="formbtns"><button class="btn" type="submit">Сохранить</button><a class="btn ghost" href="{{ url_for('admin.products') }}">Отмена</a></div>
+  <p class="muted small">{{ a('pf_lang_help') }}</p>
+  <div class="formbtns"><button class="btn" type="submit">{{ a('save') }}</button><a class="btn ghost" href="{{ url_for('admin.products') }}">{{ a('cancel') }}</a></div>
 </form>
 {% endblock %}

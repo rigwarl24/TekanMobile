@@ -14,6 +14,8 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body>
+{# Мобильное меню без JavaScript: скрытый чекбокс открывает выдвижную панель (.mdrawer ниже) #}
+<input type="checkbox" id="mnav" class="mnavchk" aria-label="{{ t('menu') }}">
 <div class="strip"><div class="wrap">
   <span>{{ t('strip_delivery') }}</span>
   <span class="stripr"><span class="hours"><b>{{ shop.phone }}</b> · {{ shop.hours }}</span>
@@ -21,6 +23,7 @@
 </div></div>
 
 <header class="head"><div class="wrap">
+  <label class="burger" for="mnav" title="{{ t('menu') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr">{{ t('menu') }}</span></label>
   <a class="logo" href="{{ url_for('index') }}" aria-label="{{ t('home_aria') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile"></a>
 
   <form class="search" action="{{ url_for('search') }}" method="get" role="search">
@@ -35,11 +38,58 @@
     <a class="act" href="{{ url_for('login') }}">{{ icons.user }}<span>{{ t('sign_in') }}</span></a>
     {% endif %}
     <a class="act" href="{{ url_for('wishlist') }}">{{ icons.heart }}<span>{{ t('wishlist') }}</span>{% if wish_count %}<i class="badge">{{ wish_count }}</i>{% endif %}</a>
-    <a class="act" href="{{ url_for('cart') }}">{{ icons.cart }}<span>{{ t('cart') }}</span>{% if cart_count %}<i class="badge">{{ cart_count }}</i>{% endif %}</a>
+    <a class="act act-cart" href="{{ url_for('cart') }}">{{ icons.cart }}<span>{{ t('cart') }}</span>{% if cart_count %}<i class="badge">{{ cart_count }}</i>{% endif %}</a>
   </nav>
 </div></header>
 
+{# ───── мобильное меню (видно только на телефоне) ───── #}
 {% from "_macros.html" import cat_thumb with context %}
+<label class="mback" for="mnav" aria-label="{{ t('menu_close') }}"></label>
+<aside class="mdrawer" aria-label="{{ t('menu') }}">
+  <div class="mtop"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="TekanMobile" class="mlogo">
+    <label class="mclose" for="mnav" title="{{ t('menu_close') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="sr">{{ t('menu_close') }}</span></label></div>
+
+  <section class="msec macc">
+    {% if user %}
+    <p class="mhello">{{ icons.user }}<b>{{ t('hello', name=user.name.split()[0]) }}</b></p>
+    <a href="{{ url_for('account') }}">{{ t('my_orders') }}</a>
+    {% else %}
+    <div class="mauth"><a class="btn" href="{{ url_for('login') }}">{{ t('sign_in') }}</a><a class="btn ghost" href="{{ url_for('register') }}">{{ t('register_link') }}</a></div>
+    {% endif %}
+    <a href="{{ url_for('wishlist') }}">{{ icons.heart }}{{ t('wishlist') }}{% if wish_count %}<i class="mcount">{{ wish_count }}</i>{% endif %}</a>
+    <a href="{{ url_for('cart') }}">{{ icons.cart }}{{ t('cart') }}{% if cart_count %}<i class="mcount">{{ cart_count }}</i>{% endif %}</a>
+    {% if user %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="mlogout">{{ t('logout') }}</button></form>{% endif %}
+  </section>
+
+  <section class="msec">
+    <h3>{{ t('categories') }}</h3>
+    {% for c in nav_categories %}
+    {% if c.children %}
+    <details class="mcat"><summary><span class="thumb">{{ cat_thumb(c) }}</span>{{ c.title }}</summary>
+      <a class="mall" href="{{ url_for('catalog', slug=c.slug) }}">{{ t('view_all_in', name=c.title) }} →</a>
+      {% for s in c.children %}<a href="{{ url_for('catalog', slug=s.slug) }}"><span class="thumb">{{ cat_thumb(s) }}</span>{{ s.title }}</a>{% endfor %}
+    </details>
+    {% else %}
+    <a class="mcat1" href="{{ url_for('catalog', slug=c.slug) }}"><span class="thumb">{{ cat_thumb(c) }}</span>{{ c.title }}</a>
+    {% endif %}
+    {% endfor %}
+  </section>
+
+  <section class="msec mlinks">
+    <a href="{{ url_for('catalog', slug='new') }}">{{ t('nav_new') }}</a>
+    <a href="{{ url_for('catalog', slug='best') }}">{{ t('nav_best') }}</a>
+    <a href="{{ url_for('about') }}#contact">{{ t('nav_stores') }}</a>
+    <a class="sale" href="{{ url_for('catalog', slug='sale') }}">{{ t('nav_sale') }}</a>
+  </section>
+
+  <section class="msec minfo">
+    <p>{{ t('strip_delivery') }}</p>
+    <p><a href="tel:{{ shop.phone|replace(' ', '') }}"><b>{{ shop.phone }}</b></a> · {{ shop.hours }}</p>
+    <div class="mlang"><span>{{ t('language') }}</span>
+      <span class="langs">{% for l in langs %}<a href="{{ switch_url(l) }}" hreflang="{{ l }}" lang="{{ l }}" {{ 'aria-current=true class=on' if l == lang }}>{{ l|upper }}</a>{% endfor %}</span></div>
+  </section>
+</aside>
+
 <nav class="cats" aria-label="{{ t('categories') }}"><div class="wrap">
   {# Меню категорий без JavaScript: на компьютере открывается при наведении, на телефоне по нажатию (скрытый чекбокс) #}
   <div class="mega">

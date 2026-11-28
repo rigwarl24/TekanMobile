@@ -1,37 +1,37 @@
 {% extends "admin/base.html" %}
-{% block title %}Категории{% endblock %}
+{% block title %}{{ a('nav_categories') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Категории</h2></div>
+<div class="sec-h"><h2>{{ a('nav_categories') }}</h2></div>
 <div class="tablewrap"><table class="adtable">
-  <thead><tr><th>Адрес</th><th>Родитель</th><th>Картинка</th><th>Türkçe</th><th>English</th><th>Значок</th><th>Порядок</th><th>Товаров</th><th></th></tr></thead>
+  <thead><tr><th>{{ a('cat_slug') }}</th><th>{{ a('cat_parent') }}</th><th>{{ a('cat_image') }}</th><th>Türkçe</th><th>English</th><th>{{ a('icon') }}</th><th>{{ a('order_no') }}</th><th>{{ a('nav_products') }}</th><th></th></tr></thead>
   <tbody>{% for c, lvl in cats %}
     <tr><form method="post" action="{{ url_for('admin.category_save') }}" id="cf{{ c.id }}" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ c.id }}"></form>
       <td>{{ '↳ ' if lvl }}<code>{{ c.slug }}</code></td>
-      <td><select form="cf{{ c.id }}" name="parent_id" aria-label="Родитель"><option value="">— основная —</option>{% for t in tops if t.id != c.id %}<option value="{{ t.id }}" {{ 'selected' if c.parent_id == t.id }}>{{ t.name_tr }}</option>{% endfor %}</select></td>
-      <td>{% if c.image %}<img class="adthumb" src="{{ url_for('static', filename='img/categories/' ~ c.image) }}" alt="" style="width:34px;height:34px"><label class="inl"><input form="cf{{ c.id }}" type="checkbox" name="image_del" value="1"> убрать</label>{% endif %}
-        <input form="cf{{ c.id }}" type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Картинка"></td>
+      <td><select form="cf{{ c.id }}" name="parent_id" aria-label="{{ a('cat_parent') }}"><option value="">{{ a('cat_main') }}</option>{% for t in tops if t.id != c.id %}<option value="{{ t.id }}" {{ 'selected' if c.parent_id == t.id }}>{{ t.title }}</option>{% endfor %}</select></td>
+      <td>{% if c.image %}<img class="adthumb" src="{{ url_for('static', filename='img/categories/' ~ c.image) }}" alt="" style="width:34px;height:34px"><label class="inl"><input form="cf{{ c.id }}" type="checkbox" name="image_del" value="1"> {{ a('remove') }}</label>{% endif %}
+        <input form="cf{{ c.id }}" type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="{{ a('cat_image') }}"></td>
       <td><input form="cf{{ c.id }}" name="name_tr" value="{{ c.name_tr }}" required aria-label="Türkçe"></td>
       <td><input form="cf{{ c.id }}" name="name_en" value="{{ c.name_en }}" required aria-label="English"></td>
-      <td><select form="cf{{ c.id }}" name="icon" aria-label="Значок">{% for k, v in icons %}<option value="{{ k }}" {{ 'selected' if c.icon == k }}>{{ v }}</option>{% endfor %}</select></td>
-      <td><input form="cf{{ c.id }}" name="position" type="number" value="{{ c.position }}" style="width:70px" aria-label="Порядок"></td>
+      <td><select form="cf{{ c.id }}" name="icon" aria-label="{{ a('icon') }}">{% for k, v in icons %}<option value="{{ k }}" {{ 'selected' if c.icon == k }}>{{ a(v) }}</option>{% endfor %}</select></td>
+      <td><input form="cf{{ c.id }}" name="position" type="number" value="{{ c.position }}" style="width:70px" aria-label="{{ a('order_no') }}"></td>
       <td>{{ counts[c.id] }}</td>
-      <td class="act2"><button form="cf{{ c.id }}" class="btn small">Сохранить</button>
-        <form method="post" action="{{ url_for('admin.category_delete', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger" {{ 'disabled' if counts[c.id] }}>Удалить</button></form></td></tr>
+      <td class="act2"><button form="cf{{ c.id }}" class="btn small">{{ a('save') }}</button>
+        <form method="post" action="{{ url_for('admin.category_delete', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger" {{ 'disabled' if counts[c.id] }} title="{{ a('cat_delete_hint') if counts[c.id] }}">{{ a('delete') }}</button></form></td></tr>
   {% endfor %}</tbody>
 </table></div>
-<p class="muted small">Основная категория показывается в выпадающем меню слева, её подкатегории справа с мини-картинками (квадратные PNG/WEBP на прозрачном или белом фоне, сайт сам уменьшит до 160 px). Товары можно добавлять в любую категорию; в основной показываются товары всех подкатегорий.</p>
-<h3 class="subh">Новая категория</h3>
+<p class="muted small">{{ a('cat_help') }}</p>
+<h3 class="subh">+ {{ a('cat_new') }}</h3>
 <form class="adform box" method="post" action="{{ url_for('admin.category_save') }}" enctype="multipart/form-data">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <div class="g2">
-    <div><label for="n-slug">Адрес (латиницей, например <code>gaming</code>)</label><input id="n-slug" name="slug" required pattern="[a-z0-9-]{2,50}"></div>
-    <div><label for="n-icon">Значок</label><select id="n-icon" name="icon">{% for k, v in icons %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
-    <div><label for="n-tr">Название по-турецки</label><input id="n-tr" name="name_tr" required></div>
-    <div><label for="n-en">Название по-английски</label><input id="n-en" name="name_en" required></div>
-    <div><label for="n-parent">Родитель (оставьте пустым для основной категории)</label><select id="n-parent" name="parent_id"><option value="">— основная категория —</option>{% for t in tops %}<option value="{{ t.id }}">{{ t.name_tr }} / {{ t.name_en }}</option>{% endfor %}</select></div>
-    <div><label for="n-img">Мини-картинка (необязательно; иначе значок)</label><input id="n-img" type="file" name="image" accept="image/png,image/jpeg,image/webp"></div>
-    <div><label for="n-pos">Порядок в меню</label><input id="n-pos" name="position" type="number" value="10"></div>
+    <div><label for="n-slug">{{ a('cat_slug_label') }}</label><input id="n-slug" name="slug" required pattern="[a-z0-9-]{2,50}"></div>
+    <div><label for="n-icon">{{ a('icon') }}</label><select id="n-icon" name="icon">{% for k, v in icons %}<option value="{{ k }}">{{ a(v) }}</option>{% endfor %}</select></div>
+    <div><label for="n-tr">{{ a('cat_name_tr') }}</label><input id="n-tr" name="name_tr" required></div>
+    <div><label for="n-en">{{ a('cat_name_en') }}</label><input id="n-en" name="name_en" required></div>
+    <div><label for="n-parent">{{ a('cat_parent_label') }}</label><select id="n-parent" name="parent_id"><option value="">{{ a('cat_main') }}</option>{% for t in tops %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}</select></div>
+    <div><label for="n-img">{{ a('cat_image_label') }}</label><input id="n-img" type="file" name="image" accept="image/png,image/jpeg,image/webp"></div>
+    <div><label for="n-pos">{{ a('cat_position') }}</label><input id="n-pos" name="position" type="number" value="10"></div>
   </div>
-  <div class="formbtns"><button class="btn">Добавить категорию</button></div>
+  <div class="formbtns"><button class="btn">{{ a('cat_add_btn') }}</button></div>
 </form>
 {% endblock %}

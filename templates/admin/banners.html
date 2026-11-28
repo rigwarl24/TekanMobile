@@ -1,21 +1,53 @@
 {% extends "admin/base.html" %}
-{% block title %}Слайдер{% endblock %}
+{% block title %}{{ a('nav_slider') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Слайдер на главной <small>{{ items|length }}</small></h2><a class="btn small" href="{{ url_for('admin.banner_form') }}">+ Добавить слайд</a></div>
-<p class="muted">Слайды сменяются сами каждые 6 секунд. Порядок: сверху вниз. Скрытый слайд не показывается на сайте. Если слайдов нет, блок на главной пропадает.</p>
-<div class="tablewrap"><table class="adtable">
-  <thead><tr><th>Превью</th><th>Заголовок (TR / EN)</th><th>Ссылка</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
-  <tbody>{% for b in items %}
-    <tr><td class="ph wide">{% if b.image %}<img src="{{ url_for('static', filename='img/banners/' ~ b.image) }}" alt="">{% else %}<span class="muted small">без фото ({{ b.theme }})</span>{% endif %}</td>
-      <td><a href="{{ url_for('admin.banner_form', bid=b.id) }}"><b>{{ b.title_tr }}</b></a><br><small class="muted">{{ b.title_en }}</small></td>
-      <td><small>{{ b.link or '—' }}</small></td>
-      <td>{% if b.active %}<span class="status st-done">Показывается</span>{% else %}<span class="muted">Скрыт</span>{% endif %}</td>
-      <td class="act2">
-        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="up"><button class="btn ghost small" aria-label="Выше" {{ 'disabled' if loop.first }}>↑</button></form>
-        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="down"><button class="btn ghost small" aria-label="Ниже" {{ 'disabled' if loop.last }}>↓</button></form></td>
-      <td class="act2"><a class="btn ghost small" href="{{ url_for('admin.banner_form', bid=b.id) }}">Изменить</a>
-        <form method="post" action="{{ url_for('admin.banner_toggle', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">{{ 'Скрыть' if b.active else 'Показать' }}</button></form>
-        <form method="post" action="{{ url_for('admin.banner_delete', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">Удалить</button></form></td></tr>
-  {% else %}<tr><td colspan="6" class="empty-state">Слайдов нет. Нажмите «Добавить слайд».</td></tr>{% endfor %}</tbody>
-</table></div>
+<div class="sec-h"><h2>{{ a('slider_h') }} <small>{{ items|length }}</small></h2></div>
+<p class="muted">{{ a('slider_help') }}</p>
+
+{# Новый слайд: два фото (компьютер 8:3 и телефон 1:1) + ссылка #}
+<form class="adform box addslide" method="post" action="{{ url_for('admin.banner_add') }}" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h3 class="subh">+ {{ a('slide_add') }}</h3>
+  <div class="g2">
+    <div><label for="n-image">🖥 {{ a('slide_photo_desktop') }} *</label><input id="n-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" required>
+      <p class="muted small">{{ a('slide_photo_help') }}</p></div>
+    <div><label for="n-image-m">📱 {{ a('slide_photo_mobile') }} *</label><input id="n-image-m" name="image_mobile" type="file" accept="image/png,image/jpeg,image/webp" required>
+      <p class="muted small">{{ a('slide_photo_mobile_help') }}</p></div>
+    <div><label for="n-link">{{ a('slide_link') }}</label><input id="n-link" name="link" maxlength="255" placeholder="catalog/phones">
+      <p class="muted small">{{ a('slide_link_help') }}</p></div>
+  </div>
+  <div class="formbtns"><button class="btn">{{ a('slide_add_btn') }}</button></div>
+</form>
+
+<div class="slides">
+{% for b in items %}
+  <article class="slidecard{{ ' off' if not b.active or not b.image }}" id="b{{ b.id }}">
+    <div class="slidepics">
+      <figure><div class="slidepic">{% if b.image %}<img src="{{ url_for('static', filename='img/banners/' ~ b.image) }}" alt="">{% else %}<span>{{ a('no_photo') }}</span>{% endif %}
+        <span class="slideno">{{ loop.index }}</span></div><figcaption>🖥 {{ a('slide_photo_desktop') }}</figcaption></figure>
+      <figure><div class="slidepic sq">{% if b.image_mobile %}<img src="{{ url_for('static', filename='img/banners/' ~ b.image_mobile) }}" alt="">{% else %}<span>{{ a('no_photo') }}</span>{% endif %}</div>
+        <figcaption>📱 {{ a('slide_photo_mobile') }}</figcaption></figure>
+    </div>
+    <div class="slidebody">
+      <p class="slidestate">{% if not b.image %}<span class="status st-cancelled">● {{ a('slide_no_photo') }}</span>{% elif b.active %}<span class="status st-done">● {{ a('shown') }}</span>{% else %}<span class="muted">● {{ a('hidden') }}</span>{% endif %}</p>
+      {% if b.image and not b.image_mobile %}<p class="small no">{{ a('slide_no_mobile') }}</p>{% endif %}
+      <form class="adform" method="post" action="{{ url_for('admin.banner_save', bid=b.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label for="l{{ b.id }}">{{ a('slide_link') }}</label><input id="l{{ b.id }}" name="link" value="{{ b.link }}" maxlength="255" placeholder="catalog/phones">
+        <label for="i{{ b.id }}">🖥 {{ a('slide_replace') if b.image else a('slide_photo_desktop') }}</label><input id="i{{ b.id }}" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+        <label for="im{{ b.id }}">📱 {{ a('slide_replace') if b.image_mobile else a('slide_photo_mobile') }}</label><input id="im{{ b.id }}" name="image_mobile" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="formbtns"><button class="btn small">{{ a('save') }}</button></div>
+      </form>
+      <div class="act2 slideacts">
+        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="up"><button class="btn ghost small" title="{{ a('move_up') }}" aria-label="{{ a('move_up') }}" {{ 'disabled' if loop.first }}>↑</button></form>
+        <form method="post" action="{{ url_for('admin.banner_move', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="down"><button class="btn ghost small" title="{{ a('move_down') }}" aria-label="{{ a('move_down') }}" {{ 'disabled' if loop.last }}>↓</button></form>
+        <form method="post" action="{{ url_for('admin.banner_toggle', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">{{ a('hide') if b.active else a('show') }}</button></form>
+        <form method="post" action="{{ url_for('admin.banner_delete', bid=b.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">{{ a('delete') }}</button></form>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <p class="empty-state">{{ a('no_slides') }}</p>
+{% endfor %}
+</div>
 {% endblock %}

@@ -3,3 +3,8 @@
 instance/
 __pycache__/
 .venv/
+
+# загрузки из админки (фото товаров, слайдов, категорий) — это данные, как база; на сервере их сохраняют резервной копией
+static/img/products/
+static/img/banners/
+static/img/categories/

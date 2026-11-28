@@ -207,12 +207,13 @@ class Subscriber(db.Model):
 
 
 class Banner(db.Model):
-    """Слайд на главной. Если загружено фото, оно становится фоном слайда."""
+    """Слайд на главной: фото-ссылка. image — широкое фото (компьютер, планшет), image_mobile — квадратное для телефона."""
     __tablename__ = "banners"
     id = db.Column(db.Integer, primary_key=True)
     position = db.Column(db.Integer, nullable=False, default=0)
     active = db.Column(db.Boolean, nullable=False, default=True)
     image = db.Column(db.String(200))
+    image_mobile = db.Column(db.String(200))              # если нет, на телефоне показывается обрезанное широкое фото
     theme = db.Column(db.String(10), nullable=False, default="blue")     # blue | purple | green | dark
     icon = db.Column(db.String(30), nullable=False, default="phone")     # значок справа, если нет фото
     link = db.Column(db.String(255), nullable=False, default="")        # catalog/phones, product/5 или https://...

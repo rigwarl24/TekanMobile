@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import click
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    session, url_for)
-from markupsafe import Markup, escape
+from markupsafe import Markup
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
@@ -175,7 +175,8 @@ def cart_items():
 
 
 def cart_lines():
-    """Строки корзины. Цена и остаток берутся у варианта (память), если он есть, иначе у товара."""
+    """Строки корзины. Цена и наличие берутся у варианта (память), если он есть, иначе у товара.
+    Поле stock означает только наличие: больше нуля = в наличии (количество не ведётся)."""
     items = cart_items()
     products = {p.id: p for p in Product.query.filter(Product.id.in_([i["pid"] for i in items])).all()} if items else {}
     lines, total = [], 0
@@ -216,11 +217,12 @@ def inject_globals():
 
 # ───────────────────────── страницы каталога ─────────────────────────
 def home_products(section, auto_query, limit=10):
-    """Товары блока главной: список, закреплённый в админке; если он пуст, подбираются автоматически."""
+    """Товары блока главной: список из админки. Пока блок ни разу не настраивался в админке, товары подбираются автоматически."""
     rows = HomeItem.query.filter_by(section=section).order_by(HomeItem.position, HomeItem.id).all()
     if rows:
         return [r.product for r in rows if r.product][:limit]
-    return auto_query.limit(5).all()
+    from admin_site import section_initialized
+    return [] if section_initialized(section) else auto_query.limit(5).all()
 
 
 def auto_queries():
@@ -235,7 +237,9 @@ def index():
     auto = auto_queries()
     return render_template(
         "index.html",
-        slides=Banner.query.filter_by(active=True).order_by(Banner.position, Banner.id).all(),
+        # слайд = фото-ссылка, поэтому слайды без фото на сайте не показываются
+        slides=Banner.query.filter(Banner.active.is_(True), Banner.image.isnot(None), Banner.image != "")
+                           .order_by(Banner.position, Banner.id).all(),
         hits=home_products("hit", auto["hit"]),
         sale=home_products("sale", auto["sale"]),
         new=home_products("new", auto["new"]),
@@ -243,7 +247,7 @@ def index():
     )
 
 
-def listing(query, title, crumb, by_category=True, subcats=()):
+def listing(query, title, crumb, by_category=True, subcats=(), parent=None):
     """Каталог с сортировкой и фильтрами (бренд, цена, наличие, категория). Всё через обычную форму GET."""
     a = request.args
     sort = a.get("sort", "pop")
@@ -273,7 +277,7 @@ def listing(query, title, crumb, by_category=True, subcats=()):
     active = bool(flt["brand"] or flt["cat"] or flt["min"] is not None or flt["max"] is not None or flt["stock"])
     sorts = [(k, T(v[0])) for k, v in SORTS.items()]
     pages = [(n, url_for(request.endpoint, page=n, **{**keep, **(request.view_args or {})})) for n in range(1, pag.pages + 1)]
-    return render_template("catalog.html", pages=pages, pag=pag, title=title, crumb=crumb, sort=sort, sorts=sorts,
+    return render_template("catalog.html", pages=pages, pag=pag, title=title, crumb=crumb, parent=parent, sort=sort, sorts=sorts,
                            flt=flt, brands=brands, cats=cats, subcats=subcats, keep=keep, active=active, q=a.get("q", ""))
 
 
@@ -288,10 +292,10 @@ def catalog(slug):
     if slug == "best":
         return listing(Product.query.filter(Product.badge == "hit"), T("title_best"), T("title_best"))
     cat = Category.query.filter_by(slug=slug).first_or_404()
-    crumb = (f'<a href="{url_for("catalog", slug=cat.parent.slug)}">{escape(cat.parent.title)}</a> / ' if cat.parent else "") + escape(cat.title)
     # у основной категории показываются товары всех её подкатегорий; фильтр «Категория» позволяет сузить до подкатегории
-    return listing(Product.query.filter(Product.category_id.in_(cat.tree_ids)), cat.title, Markup(crumb),
-                   by_category=bool(cat.children), subcats=cat.children)
+    # ссылку на родительскую категорию в цепочке «Главная / … » строит шаблон catalog.html
+    return listing(Product.query.filter(Product.category_id.in_(cat.tree_ids)), cat.title, cat.title,
+                   by_category=bool(cat.children), subcats=cat.children, parent=cat.parent)
 
 
 @lr("/search")
@@ -363,13 +367,13 @@ def cart_add():
     if stock < 1:
         flash(T("f_out_of_stock"), "error")
         return redirect(safe_next())
-    qty = max(1, min(10, request.form.get("qty", 1, type=int), stock))
+    qty = max(1, min(10, request.form.get("qty", 1, type=int)))
     sel = selection(p, request.form)
     vid = v.id if v else None
     cart = cart_items()
     for i in cart:
         if i["pid"] == p.id and i.get("sel") == sel and i.get("vid") == vid:
-            i["qty"] = min(10, stock, i["qty"] + qty)
+            i["qty"] = min(10, i["qty"] + qty)
             break
     else:
         cart.append({"pid": p.id, "vid": vid, "qty": qty, "sel": sel})
@@ -457,15 +461,10 @@ def checkout():
         if form["delivery"] not in ("courier", "pickup"): form["delivery"] = "courier"
         if form["delivery"] == "courier" and (not form["city"] or len(form["address"]) < 5):
             errors.append(T("f_need_address"))
-        # заказ по строкам корзины: строки с одним и тем же вариантом суммируются при проверке остатка
-        need = {}
+        # количество на складе не ведётся: проверяем только, что товар (вариант) всё ещё в наличии
         for l in lines:
-            key = ("v", l["v"].id) if l["v"] else ("p", l["p"].id)
-            need[key] = need.get(key, 0) + l["qty"]
-        for l in lines:
-            key = ("v", l["v"].id) if l["v"] else ("p", l["p"].id)
-            if l["stock"] < need[key]:
-                errors.append(T("f_stock_left", name=l["p"].name + (f" ({l['v'].name})" if l["v"] else ""), n=l["stock"]))
+            if l["stock"] < 1:
+                errors.append(T("f_stock_left", name=l["p"].name + (f" ({l['v'].name})" if l["v"] else "")))
         if errors:
             for e in dict.fromkeys(errors): flash(e, "error")
         else:
@@ -473,17 +472,9 @@ def checkout():
             order = Order(user_id=g.user.id, name=form["name"][:100], phone=form["phone"][:40],
                           city=form["city"][:80] or "—", address=form["address"][:255] or "—",
                           comment=form["comment"][:500], delivery=form["delivery"], total=subtotal + ship)
-            touched = set()
             for l in lines:
                 order.items.append(OrderItem(product_id=l["p"].id, variant_id=l["v"].id if l["v"] else None,
                                              name=l["p"].name, options=l["opt"], price=l["unit"], qty=l["qty"]))
-                if l["v"]:
-                    l["v"].stock -= l["qty"]
-                    touched.add(l["p"])
-                else:
-                    l["p"].stock -= l["qty"]
-            for p in touched:
-                p.sync_from_variants()
             db.session.add(order)
             db.session.commit()
             session["cart"] = []
@@ -657,7 +648,8 @@ def _add_missing_columns():
     for table, col, ddl in [("products", "search_text", "ALTER TABLE products ADD COLUMN search_text TEXT NULL"),
                             ("order_items", "variant_id", "ALTER TABLE order_items ADD COLUMN variant_id INTEGER NULL"),
                             ("categories", "parent_id", "ALTER TABLE categories ADD COLUMN parent_id INTEGER NULL"),
-                            ("categories", "image", "ALTER TABLE categories ADD COLUMN image VARCHAR(200) NULL")]:
+                            ("categories", "image", "ALTER TABLE categories ADD COLUMN image VARCHAR(200) NULL"),
+                            ("banners", "image_mobile", "ALTER TABLE banners ADD COLUMN image_mobile VARCHAR(200) NULL")]:
         if table in insp.get_table_names() and col not in {c["name"] for c in insp.get_columns(table)}:
             db.session.execute(text(ddl))
             added.append(f"{table}.{col}")

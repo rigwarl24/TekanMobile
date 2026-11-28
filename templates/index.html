@@ -9,15 +9,20 @@
 </style>{% endif %}{% endblock %}
 
 {% block content %}
+<h1 class="sr">{{ t('site_title') }}</h1>
 {% if slides %}
-{# Слайдер на чистом CSS: слайды сменяются анимацией, JS не нужен. Слайды, фото и тексты редактируются в админке. #}
-{% set n = slides|length %}{% set art_color = {'blue':'#9fb7d6','purple':'#d2b6f0','green':'#9fe3c9','dark':'#c9ccd1'} %}
-<section class="hero" aria-label="{{ t('hero_aria') }}">
+{# Слайдер на чистом CSS: слайды сменяются анимацией, JS не нужен. Слайд = фото; если задана ссылка, всё фото кликабельно.
+   Фото, ссылки и описания (alt) редактируются в админке. #}
+{% set n = slides|length %}
+<section class="hero pics" aria-label="{{ t('hero_aria') }}">
   {% for b in slides %}
-  <div class="slide th-{{ b.theme }}{{ ' photo' if b.image }}{{ ' only' if n == 1 }}" style="--d:{{ (loop.index0 * 6 - 0.6)|round(1) }}s{% if b.image %};background-image:url('{{ url_for('static', filename='img/banners/' ~ b.image) }}'){% endif %}">
-    <div class="txt">{% if b.tag %}<span class="tag">{{ b.tag }}</span>{% endif %}<h1>{{ b.title }}</h1>{% if b.text %}<p>{{ b.text }}</p>{% endif %}{% if b.link and b.cta %}<a class="btn" href="{{ b.link|link_url }}">{{ b.cta }}</a>{% endif %}</div>
-    {% if not b.image %}<div class="art">{{ device({'icon': b.icon, 'color': art_color[b.theme], 'image': None, 'name': ''}) }}</div>{% endif %}
-  </div>
+  {% set tag = 'a' if b.link else 'div' %}
+  <{{ tag }} class="slide pic{{ ' only' if n == 1 }}" style="--d:{{ (loop.index0 * 6 - 0.6)|round(1) }}s"{% if b.link %} href="{{ b.link|link_url }}"{% endif %}>
+    <picture>
+      {% if b.image_mobile %}<source media="(max-width: 640px)" srcset="{{ url_for('static', filename='img/banners/' ~ b.image_mobile) }}">{% endif %}
+      <img src="{{ url_for('static', filename='img/banners/' ~ b.image) }}" alt="TekanMobile"{{ ' loading="lazy"'|safe if not loop.first }}>
+    </picture>
+  </{{ tag }}>
   {% endfor %}
   {% if n > 1 %}<div class="dots" aria-hidden="true">{% for b in slides %}<i style="--d:{{ (loop.index0 * 6 - 0.6)|round(1) }}s"></i>{% endfor %}</div>{% endif %}
 </section>
@@ -38,10 +43,12 @@
 <section class="sec"><div class="sec-h"><h2>{{ t('best_sellers') }}</h2><a href="{{ url_for('catalog', slug='all') }}">{{ t('all_products_arrow') }}</a></div>
   <div class="grid">{% for p in hits %}{{ card(p) }}{% else %}<p class="empty-state">{{ t('no_products_yet') }}</p>{% endfor %}</div></section>
 
+{# Промо-блоки: тексты в translations.py (ключи promo1_* и promo2_*), ссылки здесь #}
 <section class="promo">
-  <div class="pb a"><h3>{{ shop.promo1_h }}</h3><p>{{ shop.promo1_p }}</p>{% if shop.promo1_link and shop.promo1_cta %}<a class="btn" href="{{ shop.promo1_link|link_url }}">{{ shop.promo1_cta }}</a>{% endif %}</div>
-  <div class="pb b"><h3>{{ shop.promo2_h }}</h3><p>{{ shop.promo2_p }}</p>{% if shop.promo2_link and shop.promo2_cta %}<a class="btn" href="{{ shop.promo2_link|link_url }}">{{ shop.promo2_cta }}</a>{% endif %}</div>
+  <div class="pb a"><h3>{{ t('promo1_h') }}</h3><p>{{ t('promo1_p') }}</p><a class="btn" href="{{ url_for('catalog', slug='phones') }}">{{ t('promo1_cta') }}</a></div>
+  <div class="pb b"><h3>{{ t('promo2_h') }}</h3><p>{{ t('promo2_p') }}</p><a class="btn" href="{{ url_for('catalog', slug='laptops') }}">{{ t('promo2_cta') }}</a></div>
 </section>
+
 
 {% if sale %}<section class="sec"><div class="sec-h"><h2>{{ t('deals') }}</h2><a href="{{ url_for('catalog', slug='sale') }}">{{ t('all_sale_arrow') }}</a></div>
   <div class="grid">{% for p in sale %}{{ card(p) }}{% endfor %}</div></section>{% endif %}

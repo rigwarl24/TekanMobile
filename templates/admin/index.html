@@ -1,19 +1,73 @@
 {% extends "admin/base.html" %}
+{% block title %}{{ a('nav_dashboard') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Обзор</h2></div>
+<div class="sec-h"><h2>{{ a('nav_dashboard') }}</h2></div>
+
+{# Счётчики: сколько добавилось за последние 7 дней и сколько всего #}
 <div class="stats">
-  <a href="{{ url_for('admin.orders', status='new') }}"><b>{{ stats.new_orders }}</b><span>новых заказов</span></a>
-  <a href="{{ url_for('admin.orders') }}"><b>{{ stats.orders }}</b><span>всего заказов</span></a>
-  <a href="{{ url_for('admin.products') }}"><b>{{ stats.products }}</b><span>товаров</span></a>
-  <div><b>{{ stats.users }}</b><span>покупателей</span></div>
-  <div><b>{{ stats.subscribers }}</b><span>подписчиков</span></div>
+  {% for key, week, total in stats %}
+  <div class="stat"><span class="stat-t">{{ a(key) }}</span>
+    <b>{{ total }}</b><small>{{ a('total') }}</small>
+    <em class="{{ 'up' if week }}">+{{ week }} {{ a('this_week') }}</em></div>
+  {% endfor %}
 </div>
-<div class="twocol">
-  <section><h3 class="subh">Последние заказы</h3>
-    {% for o in latest %}<a class="order" href="{{ url_for('admin.order', oid=o.id) }}"><div><b>№{{ o.id }}</b> · {{ o.name }} · {{ o.phone }}</div><div>{{ o.total|money }} · <span class="status">{{ status_label[o.status] }}</span></div></a>
-    {% else %}<p class="muted">Заказов пока нет.</p>{% endfor %}</section>
-  <section><h3 class="subh">Заканчиваются (остаток 3 и меньше)</h3>
-    {% for p in low %}<a class="order" href="{{ url_for('admin.product_form', pid=p.id) }}"><div><b>{{ p.name }}</b></div><div>Остаток: <b>{{ p.stock }}</b></div></a>
-    {% else %}<p class="muted">Всё в наличии.</p>{% endfor %}</section>
+
+<div class="sec-h" id="orders"><h2>{{ a('orders') }}</h2></div>
+<div class="filters">
+  <a class="{{ 'on' if not current and not single }}" href="{{ url_for('admin.dashboard') }}#orders">{{ a('all') }} <small>{{ counts.values()|sum }}</small></a>
+  {% for k, v in statuses %}<a class="{{ 'on' if current == k }}" href="{{ url_for('admin.dashboard', status=k) }}#orders">{{ a(v) }} <small>{{ counts.get(k, 0) }}</small></a>{% endfor %}
 </div>
+{% if single %}<p class="muted">{{ a('one_order_shown', id=single) }} <a href="{{ url_for('admin.dashboard') }}#orders">{{ a('show_all_orders') }}</a></p>{% endif %}
+
+{% for o in pag.items %}
+<article class="ocard" id="o{{ o.id }}">
+  <header class="ocard-h">
+    <div><b class="ono">№{{ o.id }}</b> <span class="muted">{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</span></div>
+    <form method="post" action="{{ url_for('admin.order_status', oid=o.id) }}" class="ostatus">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <span class="status st-{{ o.status }}">● {{ a(status_keys[o.status]) }}</span>
+      <label class="sr" for="st{{ o.id }}">{{ a('change_status') }}</label>
+      <select id="st{{ o.id }}" name="status">{% for k, v in statuses %}<option value="{{ k }}" {{ 'selected' if k == o.status }}>{{ a(v) }}</option>{% endfor %}</select>
+      <button class="btn small">{{ a('save') }}</button>
+    </form>
+  </header>
+  <div class="ocard-b">
+    <div class="ocol">
+      <h4>{{ a('customer') }}</h4>
+      <dl class="okv">
+        <dt>{{ a('name') }}</dt><dd>{{ o.name }}</dd>
+        <dt>{{ a('phone') }}</dt><dd><a href="tel:{{ o.phone }}">{{ o.phone }}</a></dd>
+        <dt>{{ a('account') }}</dt><dd>{{ emails.get(o.user_id) or a('guest') }}</dd>
+        <dt>{{ a('delivery') }}</dt><dd>{{ a('courier') if o.delivery == 'courier' else a('pickup') }}</dd>
+        {% if o.delivery == 'courier' %}<dt>{{ a('address') }}</dt><dd>{{ o.city }}, {{ o.address }}</dd>{% endif %}
+        <dt>{{ a('comment') }}</dt><dd>{{ o.comment or '—' }}</dd>
+      </dl>
+      <div class="owa"><a class="btn ghost small" href="{{ wa[o.id][0] }}" target="_blank" rel="noopener noreferrer">WhatsApp · TR</a>
+        <a class="btn ghost small" href="{{ wa[o.id][1] }}" target="_blank" rel="noopener noreferrer">WhatsApp · EN</a></div>
+    </div>
+    <div class="ocol">
+      <h4>{{ a('items') }}</h4>
+      <table class="oitems">
+        {% for i in o.items %}<tr><td>{{ i.name }}{% if i.options %}<br><small class="muted">{{ i.options }}</small>{% endif %}</td>
+          <td class="num">{{ i.qty }} × {{ i.price|money }}</td><td class="num"><b>{{ (i.price * i.qty)|money }}</b></td></tr>{% endfor %}
+        {% set goods = namespace(s=0) %}{% for i in o.items %}{% set goods.s = goods.s + i.price * i.qty %}{% endfor %}
+        {% if o.total - goods.s > 0 %}<tr><td>{{ a('delivery_cost') }}</td><td></td><td class="num">{{ (o.total - goods.s)|money }}</td></tr>{% endif %}
+        <tr class="ototal"><td>{{ a('total_sum') }}</td><td></td><td class="num"><b>{{ o.total|money }}</b></td></tr>
+      </table>
+    </div>
+  </div>
+</article>
+{% else %}
+<p class="empty-state">{{ a('no_orders') }}</p>
+{% endfor %}
+
+{% if pag.pages > 1 %}
+<nav class="pager" aria-label="{{ a('pages') }}">
+  {% for n in range(1, pag.pages + 1) %}
+    {% if n == pag.page %}<span class="cur" aria-current="page">{{ n }}</span>
+    {% else %}<a href="{{ url_for('admin.dashboard', page=n, status=current or None) }}#orders">{{ n }}</a>{% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
 {% endblock %}

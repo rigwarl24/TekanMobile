@@ -1,67 +1,87 @@
 """Админка: слайдер, товары на главной, настройки сайта."""
+import re
+
 from flask import flash, redirect, render_template, request, url_for
 
 import config
 import notify
 import settings as site_settings
-from admin import ICONS, admin_required, bp, remove_image, save_image
-from models import Banner, HomeItem, Product, db
+from admin import admin_required, bp, remove_image, save_image
+from admin_i18n import A
+from models import Banner, HomeItem, Product, Setting, db
 
-THEMES = [("blue", "Синий"), ("purple", "Фиолетовый"), ("green", "Зелёный"), ("dark", "Тёмный")]
-SECTIONS = [("hit", "Хиты продаж"), ("sale", "Скидки"), ("new", "Новинки")]
+SECTIONS = [("hit", "sec_hit"), ("new", "sec_new"), ("sale", "sec_sale")]
 SECTION_LIMIT = 10
-BANNER_FIELDS = ["tag_tr", "tag_en", "title_tr", "title_en", "text_tr", "text_en", "cta_tr", "cta_en", "link"]
 
 
-# ───────── слайдер ─────────
+# ───────── слайдер: слайд = фото + ссылка ─────────
+def _clean_link(raw):
+    """Ссылка слайда: путь внутри сайта (catalog/phones) или полный адрес http(s). Иначе None."""
+    link = (raw or "").strip()[:255]
+    if not link or re.fullmatch(r"https?://[^\s<>\"']+", link) or re.fullmatch(r"[A-Za-z0-9/_\-.?=&%#+]+", link):
+        return link
+    return None                     # «javascript:…», пробелы, кавычки и т.п. не принимаем
+
+
 @bp.route("/banners")
 @admin_required
 def banners():
     return render_template("admin/banners.html", items=Banner.query.order_by(Banner.position, Banner.id).all())
 
 
-@bp.route("/banners/new", methods=["GET", "POST"])
-@bp.route("/banners/<int:bid>/edit", methods=["GET", "POST"])
+@bp.post("/banners/add")
 @admin_required
-def banner_form(bid=None):
-    b = db.get_or_404(Banner, bid) if bid else None
-    f = {k: getattr(b, k) for k in BANNER_FIELDS} if b else {k: "" for k in BANNER_FIELDS}
-    f.update(theme=b.theme if b else "blue", icon=b.icon if b else "phone", active=(b.active if b else True))
-    if request.method == "POST":
-        f = {k: request.form.get(k, "").strip() for k in BANNER_FIELDS}
-        f.update(theme=request.form.get("theme", "blue"), icon=request.form.get("icon", "phone"), active=bool(request.form.get("active")))
-        errors = []
-        if not f["title_tr"] or not f["title_en"]:
-            errors.append("Укажите заголовок на турецком и английском.")
-        if f["theme"] not in [x[0] for x in THEMES]: f["theme"] = "blue"
-        if f["icon"] not in [x[0] for x in ICONS]: f["icon"] = "phone"
-        if f["link"] and not (f["link"].startswith(("http://", "https://")) or "://" not in f["link"]):
-            errors.append("Ссылка: путь внутри сайта (catalog/phones) или полный адрес https://…")
-        new_image = None
-        try:
-            new_image = save_image(request.files.get("image"), dest=config.BANNER_DIR, max_px=2000)
-        except ValueError as e:
-            errors.append(str(e))
-        if errors:
-            for e in errors: flash(e, "error")
-            remove_image(new_image, config.BANNER_DIR)
-        else:
-            if b is None:
-                b = Banner(position=(db.session.query(db.func.max(Banner.position)).scalar() or 0) + 1)
-                db.session.add(b)
-            for k in BANNER_FIELDS:
-                setattr(b, k, f[k][:400])
-            b.theme, b.icon, b.active = f["theme"], f["icon"], f["active"]
-            if new_image:
-                remove_image(b.image, config.BANNER_DIR)
-                b.image = new_image
-            elif request.form.get("remove_image") and b.image:
-                remove_image(b.image, config.BANNER_DIR)
-                b.image = None
-            db.session.commit()
-            flash("Слайд сохранён.", "ok")
-            return redirect(url_for("admin.banners"))
-    return render_template("admin/banner_form.html", b=b, f=f, themes=THEMES, icons=ICONS)
+def banner_add():
+    link = _clean_link(request.form.get("link"))
+    if link is None:
+        flash(A("e_link"), "error")
+        return redirect(url_for("admin.banners"))
+    files = request.files
+    if not (files.get("image") and files["image"].filename and files.get("image_mobile") and files["image_mobile"].filename):
+        flash(A("e_slide_two_photos"), "error")
+        return redirect(url_for("admin.banners"))
+    image = image_mobile = None
+    try:
+        image = save_image(files.get("image"), dest=config.BANNER_DIR, max_px=2000)
+        image_mobile = save_image(files.get("image_mobile"), dest=config.BANNER_DIR, max_px=1200)
+    except ValueError as e:
+        remove_image(image, config.BANNER_DIR)
+        flash(str(e), "error")
+        return redirect(url_for("admin.banners"))
+    pos = (db.session.query(db.func.max(Banner.position)).scalar() or 0) + 1
+    db.session.add(Banner(position=pos, image=image, image_mobile=image_mobile, link=link, active=True))
+    db.session.commit()
+    flash(A("f_slide_added"), "ok")
+    return redirect(url_for("admin.banners"))
+
+
+@bp.post("/banners/<int:bid>/save")
+@admin_required
+def banner_save(bid):
+    """Изменить ссылку слайда и (необязательно) заменить фото для компьютера и/или телефона."""
+    b = db.get_or_404(Banner, bid)
+    link = _clean_link(request.form.get("link"))
+    if link is None:
+        flash(A("e_link"), "error")
+        return redirect(url_for("admin.banners") + f"#b{b.id}")
+    image = image_mobile = None
+    try:
+        image = save_image(request.files.get("image"), dest=config.BANNER_DIR, max_px=2000)
+        image_mobile = save_image(request.files.get("image_mobile"), dest=config.BANNER_DIR, max_px=1200)
+    except ValueError as e:
+        remove_image(image, config.BANNER_DIR)
+        flash(str(e), "error")
+        return redirect(url_for("admin.banners") + f"#b{b.id}")
+    if image:
+        remove_image(b.image, config.BANNER_DIR)
+        b.image = image
+    if image_mobile:
+        remove_image(b.image_mobile, config.BANNER_DIR)
+        b.image_mobile = image_mobile
+    b.link = link
+    db.session.commit()
+    flash(A("f_slide_saved"), "ok")
+    return redirect(url_for("admin.banners") + f"#b{b.id}")
 
 
 @bp.post("/banners/<int:bid>/delete")
@@ -69,9 +89,10 @@ def banner_form(bid=None):
 def banner_delete(bid):
     b = db.get_or_404(Banner, bid)
     remove_image(b.image, config.BANNER_DIR)
+    remove_image(b.image_mobile, config.BANNER_DIR)
     db.session.delete(b)
     db.session.commit()
-    flash("Слайд удалён.", "ok")
+    flash(A("f_slide_deleted"), "ok")
     return redirect(url_for("admin.banners"))
 
 
@@ -81,11 +102,11 @@ def banner_toggle(bid):
     b = db.get_or_404(Banner, bid)
     b.active = not b.active
     db.session.commit()
-    flash("Слайд включён." if b.active else "Слайд скрыт с сайта.", "ok")
-    return redirect(url_for("admin.banners"))
+    flash(A("f_slide_shown") if b.active else A("f_slide_hidden"), "ok")
+    return redirect(url_for("admin.banners") + f"#b{b.id}")
 
 
-def _move(model, items, obj, direction):
+def _move(items, obj, direction):
     """Поменять объект местами с соседом, позиции пересчитываются подряд."""
     for i, x in enumerate(items):
         x.position = i
@@ -100,34 +121,55 @@ def _move(model, items, obj, direction):
 @admin_required
 def banner_move(bid):
     b = db.get_or_404(Banner, bid)
-    _move(Banner, Banner.query.order_by(Banner.position, Banner.id).all(), b, request.form.get("dir"))
-    return redirect(url_for("admin.banners"))
+    _move(Banner.query.order_by(Banner.position, Banner.id).all(), b, request.form.get("dir"))
+    return redirect(url_for("admin.banners") + f"#b{b.id}")
 
 
-# ───────── товары на главной ─────────
-def _auto(section):
+# ───────── товары на главной: Хиты продаж, Новинки, Скидки ─────────
+def _init_key(section):
+    return f"home_init_{section}"
+
+
+def section_initialized(section):
+    """Список блока уже настраивался в админке (тогда пустой блок на сайте остаётся пустым)."""
+    return db.session.get(Setting, _init_key(section)) is not None
+
+
+def _ensure_lists():
+    """При первом открытии страницы автоматический подбор блоков превращается в обычный список,
+    чтобы администратор видел ровно те товары, что показаны на сайте, и мог их менять."""
     from app import auto_queries
-    return auto_queries()[section].limit(5).all()
+    auto = None
+    changed = False
+    for key, _ in SECTIONS:
+        if section_initialized(key):
+            continue
+        if not HomeItem.query.filter_by(section=key).count():
+            auto = auto or auto_queries()
+            for i, p in enumerate(auto[key].limit(5).all()):
+                db.session.add(HomeItem(section=key, product_id=p.id, position=i))
+        db.session.add(Setting(key=_init_key(key), value_tr="1", value_en=""))
+        changed = True
+    if changed:
+        db.session.commit()
 
 
 @bp.route("/home")
 @admin_required
 def home():
-    q = request.args.get("q", "").strip()[:80]
+    _ensure_lists()
+    products = Product.query.order_by(Product.name).all()
     sections = []
     for key, title in SECTIONS:
-        rows = HomeItem.query.filter_by(section=key).order_by(HomeItem.position, HomeItem.id).all()
-        taken = [r.product_id for r in rows]
-        cand = Product.query
-        if taken:
-            cand = cand.filter(~Product.id.in_(taken))
-        if q:
-            like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-            cand = cand.filter(Product.name.like(like, escape="\\"))
+        rows = [r for r in HomeItem.query.filter_by(section=key).order_by(HomeItem.position, HomeItem.id) if r.product]
+        taken = {r.product_id for r in rows}
         sections.append({"key": key, "title": title, "rows": rows,
-                         "auto": [] if rows else _auto(key),
-                         "candidates": cand.order_by(Product.name).limit(300).all()})
-    return render_template("admin/home.html", sections=sections, q=q, limit=SECTION_LIMIT)
+                         "candidates": [p for p in products if p.id not in taken]})
+    return render_template("admin/home.html", sections=sections, products=products, limit=SECTION_LIMIT)
+
+
+def _section_back(section):
+    return redirect(url_for("admin.home") + "#" + (section or ""))
 
 
 @bp.post("/home/add")
@@ -135,17 +177,34 @@ def home():
 def home_add():
     section, pid = request.form.get("section"), request.form.get("product_id", type=int)
     if section not in dict(SECTIONS) or not pid or not db.session.get(Product, pid):
-        flash("Выберите товар из списка.", "error")
+        flash(A("e_choose_product"), "error")
     elif HomeItem.query.filter_by(section=section).count() >= SECTION_LIMIT:
-        flash(f"В блоке не больше {SECTION_LIMIT} товаров. Сначала уберите ненужные.", "error")
+        flash(A("e_section_full", n=SECTION_LIMIT), "error")
     elif HomeItem.query.filter_by(section=section, product_id=pid).first():
-        flash("Этот товар уже в блоке.", "info")
+        flash(A("e_already_in_section"), "info")
     else:
         pos = (db.session.query(db.func.max(HomeItem.position)).filter_by(section=section).scalar() or 0) + 1
         db.session.add(HomeItem(section=section, product_id=pid, position=pos))
         db.session.commit()
-        flash("Товар добавлен в блок.", "ok")
-    return redirect(url_for("admin.home") + "#" + (section or ""))
+        flash(A("f_section_added"), "ok")
+    return _section_back(section)
+
+
+@bp.post("/home/<int:hid>/replace")
+@admin_required
+def home_replace(hid):
+    """Заменить товар в этой строке блока на другой (место в списке сохраняется)."""
+    h = db.get_or_404(HomeItem, hid)
+    pid = request.form.get("product_id", type=int)
+    if not pid or not db.session.get(Product, pid):
+        flash(A("e_choose_product"), "error")
+    elif pid != h.product_id and HomeItem.query.filter_by(section=h.section, product_id=pid).first():
+        flash(A("e_already_in_section"), "info")
+    else:
+        h.product_id = pid
+        db.session.commit()
+        flash(A("f_section_replaced"), "ok")
+    return _section_back(h.section)
 
 
 @bp.post("/home/<int:hid>/remove")
@@ -155,8 +214,8 @@ def home_remove(hid):
     section = h.section
     db.session.delete(h)
     db.session.commit()
-    flash("Товар убран из блока.", "ok")
-    return redirect(url_for("admin.home") + "#" + section)
+    flash(A("f_section_removed"), "ok")
+    return _section_back(section)
 
 
 @bp.post("/home/<int:hid>/move")
@@ -164,29 +223,8 @@ def home_remove(hid):
 def home_move(hid):
     h = db.get_or_404(HomeItem, hid)
     items = HomeItem.query.filter_by(section=h.section).order_by(HomeItem.position, HomeItem.id).all()
-    _move(HomeItem, items, h, request.form.get("dir"))
-    return redirect(url_for("admin.home") + "#" + h.section)
-
-
-@bp.post("/home/<section>/fill-auto")
-@admin_required
-def home_fill_auto(section):
-    if section in dict(SECTIONS) and not HomeItem.query.filter_by(section=section).count():
-        for i, p in enumerate(_auto(section)):
-            db.session.add(HomeItem(section=section, product_id=p.id, position=i))
-        db.session.commit()
-        flash("Текущий автоматический список закреплён. Теперь его можно менять.", "ok")
-    return redirect(url_for("admin.home") + "#" + section)
-
-
-@bp.post("/home/<section>/clear")
-@admin_required
-def home_clear(section):
-    if section in dict(SECTIONS):
-        HomeItem.query.filter_by(section=section).delete()
-        db.session.commit()
-        flash("Список очищен: блок снова подбирается автоматически.", "ok")
-    return redirect(url_for("admin.home") + "#" + section)
+    _move(items, h, request.form.get("dir"))
+    return _section_back(h.section)
 
 
 # ───────── настройки сайта ─────────
@@ -195,7 +233,7 @@ def home_clear(section):
 def settings():
     if request.method == "POST":
         site_settings.save_form(request.form)
-        flash("Настройки сохранены.", "ok")
+        flash(A("f_settings_saved"), "ok")
         return redirect(url_for("admin.settings"))
     rows = site_settings.load_rows()
     vals = {}
@@ -214,5 +252,5 @@ def settings():
 @admin_required
 def test_whatsapp():
     ok, info = notify.send_whatsapp("✅ TekanMobile: test mesajı / test message")
-    flash(("Сообщение отправлено: " if ok else "Не удалось отправить: ") + info, "ok" if ok else "error")
+    flash((A("f_wa_sent") if ok else A("f_wa_failed")) + info, "ok" if ok else "error")
     return redirect(url_for("admin.settings"))

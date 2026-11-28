@@ -1,35 +1,51 @@
 {% extends "admin/base.html" %}
-{% block title %}Товары на главной{% endblock %}
+{% block title %}{{ a('nav_home') }}{% endblock %}
 {% block content %}
-<div class="sec-h"><h2>Товары на главной странице</h2>
-  <form class="sortform" method="get"><label class="sr" for="q">Поиск товара для добавления</label><input id="q" name="q" value="{{ q }}" placeholder="Найти товар по названию…" class="qtysel"><button class="btn ghost small">Найти</button></form></div>
-<p class="muted">Здесь вы выбираете, какие товары показываются в блоках «Хиты продаж», «Скидки» и «Новинки» (до {{ limit }} в каждом). Пока в блоке ничего не закреплено, он заполняется автоматически. Страницы каталога «Скидки» и «Новинки» от этого не зависят: туда попадают товары со старой ценой и с меткой «Новинка».</p>
+<div class="sec-h"><h2>{{ a('home_h') }}</h2></div>
+<p class="muted">{{ a('home_help', n=limit) }}</p>
+<nav class="filters">{% for s in sections %}<a href="#{{ s.key }}">{{ a(s.title) }} <small>{{ s.rows|length }}</small></a>{% endfor %}</nav>
 
 {% for s in sections %}
-<section class="box homebox" id="{{ s.key }}"><h3 class="subh" style="margin-top:12px">{{ s.title }} <small class="muted">{{ s.rows|length }} из {{ limit }}</small></h3>
+<section class="box homebox" id="{{ s.key }}">
+  <h3 class="subh">{{ a(s.title) }} <small class="muted">{{ a('n_of_max', n=s.rows|length, max=limit) }}</small></h3>
+  {% if s.key == 'sale' %}<p class="muted small">{{ a('sale_hint') }}</p>{% endif %}
+
   {% if s.rows %}
-  <table class="adtable">
-    <tbody>{% for r in s.rows %}
-      <tr><td class="ph">{% if r.product.cover %}<img src="{{ url_for('static', filename='img/products/' ~ r.product.cover) }}" alt="">{% endif %}</td>
-        <td><a href="{{ url_for('admin.product_form', pid=r.product.id) }}"><b>{{ r.product.name }}</b></a><br><small class="muted">{{ r.product.price|money }}</small></td>
-        <td class="act2">
-          <form method="post" action="{{ url_for('admin.home_move', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="up"><button class="btn ghost small" aria-label="Выше" {{ 'disabled' if loop.first }}>↑</button></form>
-          <form method="post" action="{{ url_for('admin.home_move', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="down"><button class="btn ghost small" aria-label="Ниже" {{ 'disabled' if loop.last }}>↓</button></form>
-          <form method="post" action="{{ url_for('admin.home_remove', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">Убрать</button></form></td></tr>
-    {% endfor %}</tbody>
-  </table>
-  <form method="post" action="{{ url_for('admin.home_clear', section=s.key) }}" class="inlineform"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="rm">Очистить список (вернуть автоматический подбор)</button></form>
+  <ol class="hlist">
+    {% for r in s.rows %}{% set p = r.product %}
+    <li class="hrow">
+      <span class="hpos">{{ loop.index }}</span>
+      <span class="hpic">{% if p.cover %}<img src="{{ url_for('static', filename='img/products/' ~ p.cover) }}" alt="">{% endif %}</span>
+      <span class="hname"><a href="{{ url_for('admin.product_form', pid=p.id) }}"><b>{{ p.name }}</b></a>
+        <small class="muted">{{ p.price|money }}{% if p.old_price %} · <s>{{ p.old_price|money }}</s>{% endif %}{% if p.stock < 1 %} · <span class="no">{{ a('not_in_stock') }}</span>{% endif %}</small></span>
+      <form class="hreplace" method="post" action="{{ url_for('admin.home_replace', hid=r.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="sr" for="rp{{ r.id }}">{{ a('replace_with') }}</label>
+        <select id="rp{{ r.id }}" name="product_id" required><option value="">{{ a('replace_with') }}…</option>
+          {% for c in s.candidates %}<option value="{{ c.id }}">{{ c.name }} · {{ c.price|money }}</option>{% endfor %}</select>
+        <button class="btn ghost small">{{ a('replace') }}</button>
+      </form>
+      <span class="act2">
+        <form method="post" action="{{ url_for('admin.home_move', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="up"><button class="btn ghost small" title="{{ a('move_up') }}" aria-label="{{ a('move_up') }}" {{ 'disabled' if loop.first }}>↑</button></form>
+        <form method="post" action="{{ url_for('admin.home_move', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="down"><button class="btn ghost small" title="{{ a('move_down') }}" aria-label="{{ a('move_down') }}" {{ 'disabled' if loop.last }}>↓</button></form>
+        <form method="post" action="{{ url_for('admin.home_remove', hid=r.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small danger">{{ a('remove') }}</button></form>
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
   {% else %}
-  <p class="muted">Сейчас блок заполняется автоматически: {% for p in s.auto %}<b>{{ p.name }}</b>{{ ', ' if not loop.last }}{% else %}товаров пока нет{% endfor %}.</p>
-  <form method="post" action="{{ url_for('admin.home_fill_auto', section=s.key) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost small">Закрепить этот список и менять вручную</button></form>
+  <p class="empty-state">{{ a('section_empty') }}</p>
   {% endif %}
+
+  {% if s.rows|length < limit %}
   <form method="post" action="{{ url_for('admin.home_add') }}" class="addrow">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="section" value="{{ s.key }}">
-    <label class="sr" for="p-{{ s.key }}">Добавить товар в «{{ s.title }}»</label>
-    <select id="p-{{ s.key }}" name="product_id" required><option value="">— выберите товар, чтобы добавить —</option>
+    <label class="sr" for="p-{{ s.key }}">{{ a('add_to_section', name=a(s.title)) }}</label>
+    <select id="p-{{ s.key }}" name="product_id" required><option value="">{{ a('choose_product_to_add') }}</option>
       {% for p in s.candidates %}<option value="{{ p.id }}">{{ p.name }} · {{ p.price|money }}</option>{% endfor %}</select>
-    <button class="btn small">Добавить</button>
+    <button class="btn small">+ {{ a('add') }}</button>
   </form>
+  {% else %}<p class="muted small">{{ a('section_full', n=limit) }}</p>{% endif %}
 </section>
 {% endfor %}
 {% endblock %}

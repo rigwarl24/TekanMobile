@@ -194,7 +194,7 @@ K = {
     "f_need_name": ("Adınızı yazın.", "Please enter your name."),
     "f_need_phone": ("Telefon numaranızı yazın.", "Please enter your phone number."),
     "f_need_address": ("Şehir ve teslimat adresini yazın.", "Please enter the city and delivery address."),
-    "f_stock_left": ("«{name}»: stokta yalnızca {n} adet var.", "“{name}”: only {n} left in stock."),
+    "f_stock_left": ("«{name}» şu anda stokta yok. Lütfen sepetten çıkarın.", "“{name}” is currently out of stock. Please remove it from the cart."),
     "f_welcome": ("Hoş geldiniz, {name}!", "Welcome, {name}!"),
     "f_bad_login": ("E-posta veya şifre hatalı.", "Wrong email or password."),
     "f_bad_email": ("Geçersiz e-posta adresi.", "Invalid email address."),
@@ -312,6 +312,7 @@ K = {
     "nav_stores": ("Mağazalarımız", "Our stores"),
     "title_best": ("Çok satanlar", "Best sellers"),
     "menu_close": ("Menüyü kapat", "Close menu"),
+    "menu": ("Menü", "Menu"),
     "view_all_in": ("Tümünü gör: {name}", "View all: {name}"),
     "subcats": ("Alt kategoriler", "Subcategories"),
 }
