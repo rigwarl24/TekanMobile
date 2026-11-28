@@ -45,5 +45,8 @@ LOGIN_LOCK_MINUTES = 15
 # Если сайт стоит за nginx/прокси, поставьте BEHIND_PROXY=1, чтобы видеть настоящий IP посетителя
 BEHIND_PROXY = os.environ.get("BEHIND_PROXY") == "1"
 
+# Демо-версия: NOINDEX=1 запрещает поисковикам индексировать сайт (заголовок X-Robots-Tag и robots.txt)
+NOINDEX = os.environ.get("NOINDEX") == "1"
+
 # Публичный адрес сайта (для ссылок в уведомлениях), например https://tekanmobile.com
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:5000").rstrip("/")

@@ -75,6 +75,15 @@ def switch_url(lang):
     return url_for("index", lang=lang)
 
 
+@app.route("/robots.txt")
+def robots_txt():
+    """Демо (NOINDEX=1): закрыть весь сайт. Иначе закрыть только корзину и оформление.
+    Адрес админки сюда не пишем (он секретный); её страницы и так отдают X-Robots-Tag: noindex."""
+    body = "User-agent: *\nDisallow: /\n" if config.NOINDEX else \
+        "User-agent: *\nDisallow: /tr/cart\nDisallow: /en/cart\nDisallow: /tr/checkout\nDisallow: /en/checkout\n"
+    return app.response_class(body, mimetype="text/plain")
+
+
 @app.route("/")
 def root():
     return redirect(url_for("index", lang=detect_lang()))
@@ -111,6 +120,8 @@ def after(resp):
                             "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; "
                             "form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; "
                             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com")
+    if config.NOINDEX:                      # демо-версия: не попадать в Google
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     if request.url_rule and "lang" in request.url_rule.arguments and request.cookies.get("lang") != g.get("lang"):
         resp.set_cookie("lang", g.lang, max_age=60 * 60 * 24 * 365, samesite="Lax")
     return resp
@@ -752,13 +763,20 @@ def seed_home():
 @click.argument("email")
 @click.argument("name")
 def create_admin(email, name):
-    """Создать администратора (пароль спросит в консоли)."""
+    """Создать администратора или, если такой e-mail уже есть, сделать его администратором и сменить пароль."""
     pw = click.prompt("Пароль", hide_input=True, confirmation_prompt=True)
-    u = User(email=email.lower(), name=name, is_admin=True)
+    if len(pw) < 8:
+        raise click.ClickException("Пароль слишком короткий: нужно минимум 8 символов.")
+    u = User.query.filter_by(email=email.lower()).first()
+    created = u is None
+    if created:
+        u = User(email=email.lower(), name=name)
+        db.session.add(u)
+    u.is_admin = True
     u.set_password(pw)
-    db.session.add(u)
     db.session.commit()
-    click.echo("Администратор создан. Вход: /admin")
+    click.echo(("Администратор создан." if created else "Пароль обновлён, пользователь — администратор.")
+               + f" Вход: /{config.ADMIN_PATH}/")
 
 
 if __name__ == "__main__":
