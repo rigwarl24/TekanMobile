@@ -90,8 +90,8 @@
 
 {# Вкладки на чистом CSS (радиокнопки) #}
 <section class="tabs">
-  <input type="radio" name="tab" id="t1" checked><input type="radio" name="tab" id="t2"><input type="radio" name="tab" id="t3">
-  <div class="tabbar"><label for="t1">{{ t('tab_specs') }}</label><label for="t2">{{ t('tab_desc') }}</label><label for="t3">{{ t('tab_reviews', n=p.reviews) }}</label></div>
+  <input type="radio" name="tab" id="t1" checked><input type="radio" name="tab" id="t2">
+  <div class="tabbar"><label for="t1">{{ t('tab_specs') }}</label><label for="t2">{{ t('tab_desc') }}</label></div>
   <div class="tabbody b1">
     <table class="spec">
       <tr><td>{{ t('brand') }}</td><td>{{ p.brand }}</td></tr><tr><td>{{ t('model') }}</td><td>{{ p.name }}</td></tr>
@@ -99,7 +99,6 @@
     </table>
   </div>
   <div class="tabbody b2"><p>{{ p.description }}</p><p>{{ t('desc_extra') }}</p></div>
-  <div class="tabbody b3"><p class="muted">{{ t('reviews_stub') }}</p></div>
 </section>
 
 <section class="sec"><div class="sec-h"><h2>{{ t('similar') }}</h2></div>

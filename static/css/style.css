@@ -177,9 +177,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .tabbar{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabbar label{padding:14px 20px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;color:var(--muted);cursor:pointer}
 .tabbody{display:none;padding:22px}.tabbody p{max-width:70ch;margin:0 0 12px}
-#t1:checked~.b1,#t2:checked~.b2,#t3:checked~.b3{display:block}
-#t1:checked~.tabbar label[for=t1],#t2:checked~.tabbar label[for=t2],#t3:checked~.tabbar label[for=t3]{color:var(--fg);border-color:var(--accent)}
-#t1:focus-visible~.tabbar label[for=t1],#t2:focus-visible~.tabbar label[for=t2],#t3:focus-visible~.tabbar label[for=t3]{outline:2px solid var(--accent)}
+#t1:checked~.b1,#t2:checked~.b2{display:block}
+#t1:checked~.tabbar label[for=t1],#t2:checked~.tabbar label[for=t2]{color:var(--fg);border-color:var(--accent)}
+#t1:focus-visible~.tabbar label[for=t1],#t2:focus-visible~.tabbar label[for=t2]{outline:2px solid var(--accent)}
 table.spec{width:100%;border-collapse:collapse;max-width:760px}
 .spec td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .spec td:first-child{color:var(--muted);width:38%}.spec tr:nth-child(odd){background:var(--bg)}
